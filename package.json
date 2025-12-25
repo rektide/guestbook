@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "node --experimental-strip-types server.ts",
     "build:ts": "tsdown src/client.ts --format esm -o dist/client && test -f dist/client.mjs && ln -sf client.mjs dist/client.js || true",
+    "build:typecheck": "tsc --noEmit",
     "sri": "node get-sri-hashes.cjs",
     "sri:update": "node get-sri-hashes.cjs --update",
     "build": "npm run build:ts && npm run sri:update",
-    "start": "node server.js"
+    "start": "node server.js",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
