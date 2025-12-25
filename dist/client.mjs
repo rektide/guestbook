@@ -398,13 +398,11 @@ customElements.define("guestbook-form", GuestbookForm);
 const entries = signal([]);
 const isLoading = signal(true);
 var GuestbookList = class extends HTMLElement {
-	formSlot = null;
 	connectedCallback() {
 		this.fetchEntries();
 		window.addEventListener("guestbook-updated", () => {
 			this.fetchEntries();
 		});
-		this.formSlot = this.querySelector("[slot=\"form-slot\"]");
 		const Component = () => {
 			if (isLoading.value) return html`<div>Loading entries...</div>`;
 			return html`
@@ -455,15 +453,13 @@ var GuestbookList = class extends HTMLElement {
               `)}
             </div>
           `}
+          
+          <guestbook-form></guestbook-form>
         </div>
       `;
 		};
 		const update = () => {
-			this.innerHTML = "";
-			const container = document.createElement("div");
-			this.appendChild(container);
-			render(Component(), container);
-			if (this.formSlot) this.appendChild(this.formSlot);
+			render(Component(), this);
 		};
 		entries.subscribe(update);
 		isLoading.subscribe(update);
