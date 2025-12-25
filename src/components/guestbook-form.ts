@@ -4,7 +4,19 @@ import { html } from 'htm/preact';
 
 const name = signal('');
 const message = signal('');
+const color = signal('#4a90e2');
 const isSubmitting = signal(false);
+
+const colorOptions = [
+  { name: 'Blue', value: '#4a90e2' },
+  { name: 'Green', value: '#4ae2a0' },
+  { name: 'Orange', value: '#e27a4a' },
+  { name: 'Purple', value: '#9b4ae2' },
+  { name: 'Pink', value: '#e24a9b' },
+  { name: 'Red', value: '#e24a4a' },
+  { name: 'Teal', value: '#4ae2e2' },
+  { name: 'Yellow', value: '#e2c24a' },
+];
 
 class GuestbookForm extends HTMLElement {
   connectedCallback() {
@@ -28,13 +40,15 @@ class GuestbookForm extends HTMLElement {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: name.value,
-            message: message.value
+            message: message.value,
+            color: color.value
           })
         });
 
         if (response.ok) {
           name.value = '';
           message.value = '';
+          color.value = '#4a90e2';
           // Dispatch custom event for guestbook list to refresh
           window.dispatchEvent(new CustomEvent('guestbook-updated'));
         }
@@ -101,6 +115,39 @@ class GuestbookForm extends HTMLElement {
           />
         </div>
 
+        <div style=${{ marginBottom: '1rem' }}>
+          <label style=${{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#555' }}>
+            Pick a Color:
+          </label>
+          <div style=${{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(4, 1fr)', 
+            gap: '0.5rem' 
+          }}>
+            ${colorOptions.map(opt => html`
+              <button
+                type="button"
+                onClick=${() => color.value = opt.value}
+                disabled=${isSubmitting.value}
+                style=${{ 
+                  padding: '0.75rem',
+                  backgroundColor: opt.value,
+                  color: '#fff',
+                  border: color.value === opt.value ? '3px solid #333' : '3px solid transparent',
+                  borderRadius: '4px',
+                  fontSize: '0.9rem',
+                  fontWeight: 'bold',
+                  cursor: isSubmitting.value ? 'not-allowed' : 'pointer',
+                  transition: 'all 0.2s',
+                  textShadow: '1px 1px 2px rgba(0,0,0,0.3)'
+                }}
+              >
+                ${opt.name}
+              </button>
+            `)}
+          </div>
+        </div>
+
         <button
           type="submit"
           disabled=${isSubmitting.value}
@@ -127,6 +174,7 @@ class GuestbookForm extends HTMLElement {
 
     name.subscribe(update);
     message.subscribe(update);
+    color.subscribe(update);
     isSubmitting.subscribe(update);
     update();
   }

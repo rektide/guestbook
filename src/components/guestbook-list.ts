@@ -6,6 +6,7 @@ interface Entry {
   id: number;
   name: string;
   message: string;
+  color: string;
   timestamp: number;
 }
 
@@ -51,7 +52,7 @@ class GuestbookList extends HTMLElement {
               <div key=${entry.id} style=${{ 
                 padding: '1rem',
                 marginBottom: '1rem',
-                border: '1px solid #ddd',
+                border: `3px solid ${entry.color || '#4a90e2'}`,
                 borderRadius: '8px',
                 backgroundColor: '#fff'
               }}>
@@ -60,7 +61,7 @@ class GuestbookList extends HTMLElement {
                   justifyContent: 'space-between',
                   marginBottom: '0.5rem'
                 }}>
-                  <strong style=${{ color: '#4a90e2' }}>${entry.name}</strong>
+                  <strong style=${{ color: entry.color || '#4a90e2' }}>${entry.name}</strong>
                   <span style=${{ color: '#888', fontSize: '0.9rem' }}>
                     ${new Date(entry.timestamp).toLocaleString()}
                   </span>

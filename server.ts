@@ -33,8 +33,8 @@ guestbook.get('/entries', (c) => {
   return c.json(entries);
 });
 guestbook.post('/entries', async (c) => {
-  const { name, message } = await c.req.json();
-  db.addEntry(name, message);
+  const { name, message, color } = await c.req.json();
+  db.addEntry(name, message, color || '#4a90e2');
   return c.json({ success: true }, 201);
 });
 

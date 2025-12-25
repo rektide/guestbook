@@ -9,6 +9,7 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     message TEXT NOT NULL,
+    color TEXT DEFAULT '#4a90e2',
     timestamp INTEGER NOT NULL
   )
 `);
@@ -37,12 +38,13 @@ export interface GuestbookEntry {
   id: number;
   name: string;
   message: string;
+  color: string;
   timestamp: number;
 }
 
-export function addEntry(name: string, message: string): void {
-  const stmt = db.prepare('INSERT INTO guestbook (name, message, timestamp) VALUES (?, ?, ?)');
-  stmt.run(name, message, Date.now());
+export function addEntry(name: string, message: string, color: string = '#4a90e2'): void {
+  const stmt = db.prepare('INSERT INTO guestbook (name, message, color, timestamp) VALUES (?, ?, ?, ?)');
+  stmt.run(name, message, color, Date.now());
 }
 
 export function getEntries(): GuestbookEntry[] {
