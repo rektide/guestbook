@@ -14,6 +14,8 @@ const entries = signal<Entry[]>([]);
 const isLoading = signal(true);
 
 class GuestbookList extends HTMLElement {
+  private container: HTMLElement;
+  
   connectedCallback() {
     this.fetchEntries();
     
@@ -21,6 +23,10 @@ class GuestbookList extends HTMLElement {
     window.addEventListener('guestbook-updated', () => {
       this.fetchEntries();
     });
+    
+    // Create container for the list, keeping slots intact
+    this.container = document.createElement('div');
+    this.insertBefore(this.container, this.firstChild);
 
     const Component = () => {
       if (isLoading.value) {
@@ -66,14 +72,16 @@ class GuestbookList extends HTMLElement {
               `)}
             </div>
           `}
-          
-          <guestbook-form></guestbook-form>
         </div>
       `;
     };
 
     const update = () => {
-      render(Component(), this);
+      render(Component(), this.container);
+      
+      // Move slotted elements to the end
+      const slottedElements = Array.from(this.querySelectorAll('[slot="form-slot"]'));
+      slottedElements.forEach(el => this.appendChild(el));
     };
 
     entries.subscribe(update);

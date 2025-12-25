@@ -234,6 +234,9 @@ function updateHtmlFiles(localHashes, externalHashes) {
     for (const resource of localHashes) {
       if (resource.error) continue;
       
+      const prevHash = getResourceHash(resource.path);
+      const hashChanged = !prevHash || prevHash.hash !== resource.hash;
+      
       const srcPattern = new RegExp(
         `(<(?:script|link)[^>]*(?:src|href)="${resource.path.replace(/\//g, '\\/')}"[^>]*?)integrity="[^"]*"`,
         'g'
@@ -245,13 +248,20 @@ function updateHtmlFiles(localHashes, externalHashes) {
           `$1${resource.integrity}`
         );
         modified = true;
-        console.log(`${colors.green}✓${colors.reset} Updated hash for ${resource.path}`);
+        if (hashChanged) {
+          console.log(`${colors.green}✓${colors.reset} Updated hash for ${resource.path} ${colors.yellow}(CHANGED)${colors.reset}`);
+        } else {
+          console.log(`${colors.green}✓${colors.reset} Updated hash for ${resource.path} (unchanged)`);
+        }
       }
     }
     
     // Update external URL hashes
     for (const resource of externalHashes) {
       if (resource.error) continue;
+      
+      const prevHash = getResourceHash(resource.url);
+      const hashChanged = !prevHash || prevHash.hash !== resource.hash;
       
       const urlPattern = new RegExp(
         `(<(?:script|link)[^>]*(?:src|href)="${resource.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*?)integrity="[^"]*"`,
@@ -264,7 +274,11 @@ function updateHtmlFiles(localHashes, externalHashes) {
           `$1${resource.integrity}`
         );
         modified = true;
-        console.log(`${colors.green}✓${colors.reset} Updated hash for ${resource.name}`);
+        if (hashChanged) {
+          console.log(`${colors.green}✓${colors.reset} Updated hash for ${resource.name} ${colors.yellow}(CHANGED)${colors.reset}`);
+        } else {
+          console.log(`${colors.green}✓${colors.reset} Updated hash for ${resource.name} (unchanged)`);
+        }
       }
     }
     

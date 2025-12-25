@@ -250,12 +250,8 @@ class GuestbookForm extends HTMLElement {
       `;
     };
 
-    // Create wrapper div for Preact rendering
-    const wrapper = document.createElement('div');
-    this.appendChild(wrapper);
-    
     const update = () => {
-      render(Component(), wrapper);
+      render(Component(), this);
     };
 
     name.subscribe(update);

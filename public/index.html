@@ -6,7 +6,7 @@
   <title>Guestbook</title>
   
   <!-- Preload modules for faster loading -->
-  <link rel="modulepreload" href="/dist/client.js" integrity="sha384-85B4GP4sXylm3sQDBo1b5vrh3IlXjEPQ6Cr4BTfbri5Y51gj3oRTwLVxQDX7cZeI" crossorigin="anonymous">
+  <link rel="modulepreload" href="/dist/client.js" integrity="sha384-cC7eXiTytedUn7W2tS/uE2BPdFi8MnIf+EMPxW01yVO8XtBqfwbF/q1Yay1sPMpn" crossorigin="anonymous">
   <link rel="modulepreload" href="https://esm.sh/preact@10.24.3" crossorigin="anonymous">
   <link rel="modulepreload" href="https://esm.sh/@preact/signals@1.3.2" crossorigin="anonymous">
   <link rel="modulepreload" href="https://esm.sh/htm@3.1.1/preact?deps=preact@10.24.3" crossorigin="anonymous">
@@ -93,10 +93,12 @@
     </div>
 
     <div class="card" style="margin-top: 2rem; padding: 1.5rem;">
-      <guestbook-list></guestbook-list>
+      <guestbook-list>
+        <guestbook-form slot="form-slot"></guestbook-form>
+      </guestbook-list>
     </div>
   </div>
 
-  <script type="module" src="/dist/client.js" integrity="sha384-85B4GP4sXylm3sQDBo1b5vrh3IlXjEPQ6Cr4BTfbri5Y51gj3oRTwLVxQDX7cZeI" crossorigin="anonymous"></script>
+  <script type="module" src="/dist/client.js" integrity="sha384-cC7eXiTytedUn7W2tS/uE2BPdFi8MnIf+EMPxW01yVO8XtBqfwbF/q1Yay1sPMpn" crossorigin="anonymous"></script>
 </body>
 </html>
