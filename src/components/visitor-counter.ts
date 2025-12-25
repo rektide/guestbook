@@ -39,7 +39,7 @@ class VisitorCounter extends HTMLElement {
 
   async fetchCount() {
     try {
-      const response = await fetch('/api/visitor-count');
+      const response = await fetch('/api/visitor-counter');
       const data = await response.json();
       visitorCount.value = data.count;
     } catch (err) {
@@ -49,7 +49,7 @@ class VisitorCounter extends HTMLElement {
 
   async incrementCount() {
     try {
-      const response = await fetch('/api/visitor-count', {
+      const response = await fetch('/api/visitor-counter/increment', {
         method: 'POST'
       });
       const data = await response.json();

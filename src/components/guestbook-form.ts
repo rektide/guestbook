@@ -23,7 +23,7 @@ class GuestbookForm extends HTMLElement {
       isSubmitting.value = true;
 
       try {
-        const response = await fetch('/api/entries', {
+        const response = await fetch('/api/guestbook/entries', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

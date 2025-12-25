@@ -60,7 +60,7 @@ class WelcomeBack extends HTMLElement {
 
   async trackVisit(userId: string) {
     try {
-      const response = await fetch('/api/user-visit', {
+      const response = await fetch('/api/welcome-back/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId })

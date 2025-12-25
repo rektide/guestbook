@@ -1,105 +1,56 @@
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { parse } from 'node:url';
+import { Hono } from 'hono';
+import { serve } from '@hono/node-server';
+import { serveStatic } from '@hono/node-server/serve-static';
 import * as db from './db.ts';
+
+const app = new Hono();
 
 const PORT = 8000;
 
-const server = createServer(async (req, res) => {
-  const parsedUrl = parse(req.url || '', true);
-  const pathname = parsedUrl.pathname;
-
-  // CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') {
-    res.writeHead(200);
-    res.end();
-    return;
-  }
-
-  // API Routes
-  if (pathname === '/api/entries' && req.method === 'GET') {
-    const entries = db.getEntries();
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(entries));
-    return;
-  }
-
-  if (pathname === '/api/entries' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => body += chunk);
-    req.on('end', () => {
-      const { name, message } = JSON.parse(body);
-      db.addEntry(name, message);
-      res.writeHead(201, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true }));
-    });
-    return;
-  }
-
-  if (pathname === '/api/visitor-count' && req.method === 'GET') {
-    const count = db.getVisitorCount();
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ count }));
-    return;
-  }
-
-  if (pathname === '/api/visitor-count' && req.method === 'POST') {
-    const count = db.incrementVisitorCount();
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ count }));
-    return;
-  }
-
-  if (pathname === '/api/user-visit' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => body += chunk);
-    req.on('end', () => {
-      const { userId } = JSON.parse(body);
-      const count = db.incrementUserVisit(userId);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ count }));
-    });
-    return;
-  }
-
-  // Static files
-  if (pathname === '/' || pathname === '/index.html') {
-    try {
-      const html = await readFile(join(process.cwd(), 'public', 'index.html'), 'utf-8');
-      res.writeHead(200, { 'Content-Type': 'text/html' });
-      res.end(html);
-    } catch (err) {
-      res.writeHead(404);
-      res.end('Not found');
-    }
-    return;
-  }
-
-  if (pathname?.startsWith('/dist/')) {
-    try {
-      const filePath = join(process.cwd(), pathname);
-      const content = await readFile(filePath, 'utf-8');
-      const ext = pathname.split('.').pop();
-      const contentType = ext === 'js' ? 'application/javascript' : 'text/plain';
-      res.writeHead(200, { 'Content-Type': contentType });
-      res.end(content);
-    } catch (err) {
-      res.writeHead(404);
-      res.end('Not found');
-    }
-    return;
-  }
-
-  res.writeHead(404);
-  res.end('Not found');
+// API routes for visitor-counter component
+const visitorCounter = new Hono();
+visitorCounter.get('/', (c) => {
+  const count = db.getVisitorCount();
+  return c.json({ count });
+});
+visitorCounter.post('/increment', (c) => {
+  const count = db.incrementVisitorCount();
+  return c.json({ count });
 });
 
-server.listen(PORT, () => {
-  console.log(`🚀 Guestbook server running at http://localhost:${PORT}`);
-  console.log(`🌍 Public URL: https://nan-falcon.exe.xyz:${PORT}/`);
+// API routes for welcome-back component
+const welcomeBack = new Hono();
+welcomeBack.post('/track', async (c) => {
+  const { userId } = await c.req.json();
+  const count = db.incrementUserVisit(userId);
+  return c.json({ count });
 });
+
+// API routes for guestbook component
+const guestbook = new Hono();
+guestbook.get('/entries', (c) => {
+  const entries = db.getEntries();
+  return c.json(entries);
+});
+guestbook.post('/entries', async (c) => {
+  const { name, message } = await c.req.json();
+  db.addEntry(name, message);
+  return c.json({ success: true }, 201);
+});
+
+// Mount component API routes
+app.route('/api/visitor-counter', visitorCounter);
+app.route('/api/welcome-back', welcomeBack);
+app.route('/api/guestbook', guestbook);
+
+// Serve static files
+app.use('/dist/*', serveStatic({ root: './' }));
+app.get('/', serveStatic({ path: './public/index.html' }));
+
+serve({
+  fetch: app.fetch,
+  port: PORT,
+});
+
+console.log(`🚀 Guestbook server running at http://localhost:${PORT}`);
+console.log(`🌍 Public URL: https://nan-falcon.exe.xyz:${PORT}/`);

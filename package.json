@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "node --experimental-strip-types server.ts",
-    "build": "tsdown src/client.ts --format esm --minify -o dist/client.js && mv dist/client.mjs dist/client.js || true",
+    "build": "tsdown src/client.ts --format esm -o dist/client.js && mv dist/client.mjs dist/client.js || true",
     "start": "node server.js"
   },
   "keywords": [],
@@ -13,7 +13,9 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@hono/node-server": "^1.19.7",
     "@preact/signals": "^2.5.1",
+    "hono": "^4.11.1",
     "htm": "^3.1.1",
     "preact": "^10.28.1",
     "tsdown": "^0.18.3"

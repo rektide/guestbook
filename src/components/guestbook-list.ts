@@ -86,7 +86,7 @@ class GuestbookList extends HTMLElement {
 
   async fetchEntries() {
     try {
-      const response = await fetch('/api/entries');
+      const response = await fetch('/api/guestbook/entries');
       const data = await response.json();
       entries.value = data;
     } catch (err) {
