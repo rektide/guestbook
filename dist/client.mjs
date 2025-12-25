@@ -204,7 +204,10 @@ var GuestbookForm = class extends HTMLElement {
 		};
 		const Component = () => {
 			return html`
-        <div class="form-wrapper ${isExpanded.value ? "expanded" : "collapsed"}" style=${{ marginTop: "1rem" }}>
+        <div class="form-wrapper ${isExpanded.value ? "expanded" : "collapsed"}" style=${{
+				marginTop: "1rem",
+				textAlign: "right"
+			}}>
           ${!isExpanded.value ? html`
             <button
               onClick=${handleToggle}
