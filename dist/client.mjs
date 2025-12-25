@@ -16,7 +16,9 @@ var VisitorCounter = class extends HTMLElement {
 			textAlign: "center",
 			backgroundColor: "rgba(0, 255, 0, 0.05)",
 			fontFamily: "'Courier New', monospace",
-			boxShadow: "0 0 10px rgba(0, 255, 0, 0.3)"
+			boxShadow: "0 0 10px rgba(0, 255, 0, 0.3)",
+			height: "100%",
+			boxSizing: "border-box"
 		}}>
         <h3 style=${{
 			margin: "0 0 0.5rem 0",
@@ -74,7 +76,9 @@ var WelcomeBack = class extends HTMLElement {
 				textAlign: "center",
 				backgroundColor: "rgba(255, 176, 0, 0.05)",
 				fontFamily: "'Courier New', monospace",
-				boxShadow: "0 0 10px rgba(255, 176, 0, 0.3)"
+				boxShadow: "0 0 10px rgba(255, 176, 0, 0.3)",
+				height: "100%",
+				boxSizing: "border-box"
 			}}>
           <div style=${{
 				fontSize: "1.2rem",

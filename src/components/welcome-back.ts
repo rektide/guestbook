@@ -27,7 +27,9 @@ class WelcomeBack extends HTMLElement {
           textAlign: 'center',
           backgroundColor: 'rgba(255, 176, 0, 0.05)',
           fontFamily: '\'Courier New\', monospace',
-          boxShadow: '0 0 10px rgba(255, 176, 0, 0.3)'
+          boxShadow: '0 0 10px rgba(255, 176, 0, 0.3)',
+          height: '100%',
+          boxSizing: 'border-box'
         }}>
           <div style=${{ fontSize: '1.2rem', fontWeight: 'bold', color: '#ffb000', textShadow: '0 0 5px #ffb000' }}>
             ${message}

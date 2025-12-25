@@ -17,7 +17,9 @@ class VisitorCounter extends HTMLElement {
         textAlign: 'center',
         backgroundColor: 'rgba(0, 255, 0, 0.05)',
         fontFamily: '\'Courier New\', monospace',
-        boxShadow: '0 0 10px rgba(0, 255, 0, 0.3)'
+        boxShadow: '0 0 10px rgba(0, 255, 0, 0.3)',
+        height: '100%',
+        boxSizing: 'border-box'
       }}>
         <h3 style=${{ margin: '0 0 0.5rem 0', color: '#0f0', textShadow: '0 0 5px #0f0' }}>Total Visitors</h3>
         <div style=${{ fontSize: '2rem', fontWeight: 'bold', color: '#0f0', textShadow: '0 0 10px #0f0' }}>
