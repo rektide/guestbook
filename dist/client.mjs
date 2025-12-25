@@ -70,8 +70,7 @@ var WelcomeBack = class extends HTMLElement {
 				borderRadius: "8px",
 				textAlign: "center",
 				backgroundColor: "#fff8f0",
-				fontFamily: "system-ui, sans-serif",
-				marginBottom: "1rem"
+				fontFamily: "system-ui, sans-serif"
 			}}>
           <div style=${{
 				fontSize: "1.2rem",
