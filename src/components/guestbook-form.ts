@@ -74,13 +74,22 @@ class GuestbookForm extends HTMLElement {
           })
         });
 
-        if (response.ok) {
+        if (response.ok || response.status === 202) {
+          const data = await response.json().catch(() => ({}));
+          
           name.value = '';
           message.value = '';
           color.value = '#4a90e2';
           isExpanded.value = false;
-          // Dispatch custom event for guestbook list to refresh
-          window.dispatchEvent(new CustomEvent('guestbook-updated'));
+          
+          // If entry was queued (202), don't refresh immediately
+          // The service worker will trigger refresh when synced
+          if (!data.queued) {
+            // Dispatch custom event for guestbook list to refresh
+            window.dispatchEvent(new CustomEvent('guestbook-updated'));
+          }
+        } else {
+          throw new Error('Failed to submit entry');
         }
       } catch (err) {
         console.error('Failed to submit entry:', err);

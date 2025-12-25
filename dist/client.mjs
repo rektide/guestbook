@@ -181,7 +181,7 @@ var GuestbookForm = class extends HTMLElement {
 			}
 			isSubmitting.value = true;
 			try {
-				if ((await fetch("/api/guestbook/entries", {
+				const response = await fetch("/api/guestbook/entries", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({
@@ -189,13 +189,15 @@ var GuestbookForm = class extends HTMLElement {
 						message: message.value,
 						color: color.value
 					})
-				})).ok) {
+				});
+				if (response.ok || response.status === 202) {
+					const data = await response.json().catch(() => ({}));
 					name.value = "";
 					message.value = "";
 					color.value = "#4a90e2";
 					isExpanded.value = false;
-					window.dispatchEvent(new CustomEvent("guestbook-updated"));
-				}
+					if (!data.queued) window.dispatchEvent(new CustomEvent("guestbook-updated"));
+				} else throw new Error("Failed to submit entry");
 			} catch (err) {
 				console.error("Failed to submit entry:", err);
 				alert("Failed to submit entry. Please try again.");
@@ -518,8 +520,143 @@ var GuestbookList = class extends HTMLElement {
 customElements.define("guestbook-list", GuestbookList);
 
 //#endregion
+//#region src/service-worker-manager.ts
+/**
+* Service Worker Manager
+* Handles registration, offline detection, and sync coordination
+*/
+var ServiceWorkerManager = class {
+	registration = null;
+	async register() {
+		if (!("serviceWorker" in navigator)) {
+			console.warn("Service Workers not supported");
+			return;
+		}
+		try {
+			this.registration = await navigator.serviceWorker.register("/service-worker.js");
+			console.log("✅ Service Worker registered:", this.registration.scope);
+			this.registration.addEventListener("updatefound", () => {
+				const newWorker = this.registration?.installing;
+				console.log("🔄 Service Worker update found");
+				newWorker?.addEventListener("statechange", () => {
+					if (newWorker.state === "activated") {
+						console.log("✨ Service Worker updated and activated");
+						this.notifyUpdate();
+					}
+				});
+			});
+			navigator.serviceWorker.addEventListener("message", (event) => {
+				this.handleServiceWorkerMessage(event.data);
+			});
+			if ("sync" in this.registration) console.log("✅ Background Sync API available");
+			this.setupNetworkListeners();
+		} catch (error) {
+			console.error("❌ Service Worker registration failed:", error);
+		}
+	}
+	setupNetworkListeners() {
+		window.addEventListener("online", () => {
+			console.log("🌐 Back online - syncing queued entries");
+			this.showNotification("Back online! Syncing your entries...", "success");
+			this.syncNow();
+		});
+		window.addEventListener("offline", () => {
+			console.log("📴 Offline - entries will be queued");
+			this.showNotification("You're offline. Your entries will be saved and synced when you're back online.", "warning");
+		});
+		if (!navigator.onLine) this.showNotification("You're currently offline. Your entries will be saved and synced later.", "warning");
+	}
+	handleServiceWorkerMessage(data) {
+		switch (data.type) {
+			case "entry-queued":
+				console.log("📦 Entry queued for sync:", data.data);
+				this.showNotification("Entry saved! Will sync when online.", "info");
+				break;
+			case "entry-synced":
+				console.log("✅ Entry synced:", data.data);
+				this.showNotification("Entry synced successfully!", "success");
+				window.dispatchEvent(new CustomEvent("guestbook-updated"));
+				break;
+		}
+	}
+	async syncNow() {
+		if (!this.registration) return;
+		if ("sync" in this.registration) try {
+			await this.registration.sync.register("sync-guestbook");
+			console.log("🔄 Background sync registered");
+			return;
+		} catch (error) {
+			console.warn("Background sync failed, using manual sync:", error);
+		}
+		if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "SYNC_NOW" });
+	}
+	notifyUpdate() {
+		this.showNotification("App updated! Refresh to get the latest version.", "info");
+	}
+	showNotification(message$1, type) {
+		let notification = document.getElementById("sw-notification");
+		if (!notification) {
+			notification = document.createElement("div");
+			notification.id = "sw-notification";
+			document.body.appendChild(notification);
+		}
+		const colors = {
+			success: "#0f0",
+			info: "#4a90e2",
+			warning: "#ffb000",
+			error: "#ff0000"
+		};
+		notification.style.cssText = `
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      background: rgba(0, 0, 0, 0.9);
+      color: ${colors[type]};
+      border: 2px solid ${colors[type]};
+      border-radius: 8px;
+      box-shadow: 0 0 20px ${colors[type]};
+      z-index: 10000;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      max-width: 300px;
+      animation: slideIn 0.3s ease-out;
+    `;
+		notification.textContent = message$1;
+		if (!document.getElementById("sw-notification-styles")) {
+			const style = document.createElement("style");
+			style.id = "sw-notification-styles";
+			style.textContent = `
+        @keyframes slideIn {
+          from {
+            transform: translateX(400px);
+            opacity: 0;
+          }
+          to {
+            transform: translateX(0);
+            opacity: 1;
+          }
+        }
+      `;
+			document.head.appendChild(style);
+		}
+		setTimeout(() => {
+			if (notification && notification.parentElement) {
+				notification.style.animation = "slideIn 0.3s ease-out reverse";
+				setTimeout(() => notification?.remove(), 300);
+			}
+		}, 5e3);
+	}
+};
+const swManager = new ServiceWorkerManager();
+
+//#endregion
 //#region src/client.ts
 console.log("📖 Guestbook app loaded!");
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => {
+	swManager.register();
+});
+else swManager.register();
 
 //#endregion
 export {  };

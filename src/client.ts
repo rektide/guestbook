@@ -4,4 +4,16 @@ import './components/welcome-back.ts';
 import './components/guestbook-form.ts';
 import './components/guestbook-list.ts';
 
+// Import and initialize service worker
+import { swManager } from './service-worker-manager.ts';
+
 console.log('📖 Guestbook app loaded!');
+
+// Register service worker when page loads
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    swManager.register();
+  });
+} else {
+  swManager.register();
+}
