@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "node --experimental-strip-types server.ts",
-    "build": "tsdown src/client.ts --format esm -o dist/client.js && mv dist/client.mjs dist/client.js || true",
+    "build": "tsdown src/client.ts --format esm -o dist/client && test -f dist/client.mjs && mv dist/client.mjs dist/client.js || true",
     "start": "node server.js"
   },
   "keywords": [],
