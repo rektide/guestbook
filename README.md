@@ -26,7 +26,9 @@ npm run dev
 
 This uses Node.js `--experimental-strip-types` to run TypeScript directly!
 
-Access at: http://localhost:8000
+**Local:** http://localhost:8000
+
+**Public URL (when deployed on exe.dev):** https://nan-falcon.exe.xyz:8000/
 
 ## Build for Production
 
