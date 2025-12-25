@@ -13,6 +13,7 @@ A modern guestbook application built with:
 ## Features
 
 - 📝 Sign the guestbook with your name and message
+- 🎨 Pick a color for your entry (8 color options)
 - 👥 Total visitor counter (increments on page load)
 - 👋 Personalized welcome message with visit count tracking
 - 💾 SQLite database storage
