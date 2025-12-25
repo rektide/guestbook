@@ -22,6 +22,14 @@
     }
   </script>
   <style>
+    @keyframes borderGlow {
+      0%, 100% {
+        box-shadow: 0 0 10px rgba(255, 176, 0, 0.4), inset 0 0 10px rgba(255, 176, 0, 0.1);
+      }
+      50% {
+        box-shadow: 0 0 20px rgba(255, 176, 0, 0.6), inset 0 0 20px rgba(255, 176, 0, 0.2);
+      }
+    }
     * {
       margin: 0;
       padding: 0;
@@ -42,26 +50,26 @@
 
     .page-header {
       background: rgba(10, 14, 39, 0.8);
-      border: 2px solid #0ff;
+      border: 2px solid #0f0;
       padding: 2rem;
       border-radius: 12px;
-      box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.1);
+      animation: borderGlow 3s ease-in-out infinite;
       text-align: center;
       margin-bottom: 2rem;
     }
 
     .page-header h1 {
-      color: #0ff;
+      color: #0f0;
       margin: 0 0 0.5rem 0;
       font-size: 2.5rem;
-      text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+      text-shadow: 0 0 10px #0f0, 0 0 20px #0f0;
     }
 
     .page-header p {
-      color: #f0f;
+      color: #ffb000;
       margin: 0;
       font-size: 1.2rem;
-      text-shadow: 0 0 5px #f0f;
+      text-shadow: 0 0 5px #ffb000;
     }
 
     .stats-grid {
@@ -73,9 +81,9 @@
 
     .card {
       background: rgba(10, 14, 39, 0.6);
-      border: 1px solid #0ff;
+      border: 1px solid #0f0;
       border-radius: 12px;
-      box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+      animation: borderGlow 3s ease-in-out infinite;
       overflow: hidden;
     }
   </style>

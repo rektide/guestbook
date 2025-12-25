@@ -22,14 +22,14 @@ class WelcomeBack extends HTMLElement {
       return html`
         <div style=${{ 
           padding: '1rem',
-          border: '2px solid #f0f',
+          border: '2px solid #ffb000',
           borderRadius: '8px',
           textAlign: 'center',
-          backgroundColor: 'rgba(255, 0, 255, 0.05)',
+          backgroundColor: 'rgba(255, 176, 0, 0.05)',
           fontFamily: '\'Courier New\', monospace',
-          boxShadow: '0 0 10px rgba(255, 0, 255, 0.3)'
+          boxShadow: '0 0 10px rgba(255, 176, 0, 0.3)'
         }}>
-          <div style=${{ fontSize: '1.2rem', fontWeight: 'bold', color: '#f0f', textShadow: '0 0 5px #f0f' }}>
+          <div style=${{ fontSize: '1.2rem', fontWeight: 'bold', color: '#ffb000', textShadow: '0 0 5px #ffb000' }}>
             ${message}
           </div>
         </div>

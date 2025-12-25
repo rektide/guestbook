@@ -11,23 +11,23 @@ var VisitorCounter = class extends HTMLElement {
 		const Component = () => html`
       <div style=${{
 			padding: "1rem",
-			border: "2px solid #0ff",
+			border: "2px solid #0f0",
 			borderRadius: "8px",
 			textAlign: "center",
-			backgroundColor: "rgba(0, 255, 255, 0.05)",
+			backgroundColor: "rgba(0, 255, 0, 0.05)",
 			fontFamily: "'Courier New', monospace",
-			boxShadow: "0 0 10px rgba(0, 255, 255, 0.3)"
+			boxShadow: "0 0 10px rgba(0, 255, 0, 0.3)"
 		}}>
         <h3 style=${{
 			margin: "0 0 0.5rem 0",
-			color: "#0ff",
-			textShadow: "0 0 5px #0ff"
+			color: "#0f0",
+			textShadow: "0 0 5px #0f0"
 		}}>Total Visitors</h3>
         <div style=${{
 			fontSize: "2rem",
 			fontWeight: "bold",
-			color: "#0ff",
-			textShadow: "0 0 10px #0ff"
+			color: "#0f0",
+			textShadow: "0 0 10px #0f0"
 		}}>
           ${visitorCount.value.toLocaleString()}
         </div>
@@ -69,18 +69,18 @@ var WelcomeBack = class extends HTMLElement {
 			return html`
         <div style=${{
 				padding: "1rem",
-				border: "2px solid #f0f",
+				border: "2px solid #ffb000",
 				borderRadius: "8px",
 				textAlign: "center",
-				backgroundColor: "rgba(255, 0, 255, 0.05)",
+				backgroundColor: "rgba(255, 176, 0, 0.05)",
 				fontFamily: "'Courier New', monospace",
-				boxShadow: "0 0 10px rgba(255, 0, 255, 0.3)"
+				boxShadow: "0 0 10px rgba(255, 176, 0, 0.3)"
 			}}>
           <div style=${{
 				fontSize: "1.2rem",
 				fontWeight: "bold",
-				color: "#f0f",
-				textShadow: "0 0 5px #f0f"
+				color: "#ffb000",
+				textShadow: "0 0 5px #ffb000"
 			}}>
             ${visitCount.value === 1 ? "Welcome to our guestbook! 👋" : `Welcome back! This is visit #${visitCount.value} 🎉`}
           </div>
@@ -218,16 +218,16 @@ var GuestbookForm = class extends HTMLElement {
               style=${{
 				padding: "0.75rem 1.5rem",
 				display: "inline-block",
-				backgroundColor: "rgba(255, 0, 255, 0.2)",
-				color: "#f0f",
-				border: "2px solid #f0f",
+				backgroundColor: "rgba(255, 176, 0, 0.2)",
+				color: "#ffb000",
+				border: "2px solid #ffb000",
 				borderRadius: "8px",
 				fontSize: "1rem",
 				fontWeight: "bold",
 				cursor: "pointer",
 				transition: "all 0.2s",
-				boxShadow: "0 0 10px rgba(255, 0, 255, 0.5)",
-				textShadow: "0 0 5px #f0f",
+				boxShadow: "0 0 10px rgba(255, 176, 0, 0.5)",
+				textShadow: "0 0 5px #ffb000",
 				fontFamily: "'Courier New', monospace"
 			}}
 
@@ -237,11 +237,11 @@ var GuestbookForm = class extends HTMLElement {
           ` : html`
             <form onSubmit=${handleSubmit} style=${{
 				padding: "1.5rem",
-				border: "2px solid #f0f",
+				border: "2px solid #ffb000",
 				borderRadius: "8px",
-				backgroundColor: "rgba(255, 0, 255, 0.05)",
+				backgroundColor: "rgba(255, 176, 0, 0.05)",
 				fontFamily: "'Courier New', monospace",
-				boxShadow: "0 0 20px rgba(255, 0, 255, 0.3)"
+				boxShadow: "0 0 20px rgba(255, 176, 0, 0.3)"
 			}}>
               <div style=${{
 				display: "flex",
@@ -251,8 +251,8 @@ var GuestbookForm = class extends HTMLElement {
 			}}>
                 <h3 style=${{
 				margin: 0,
-				color: "#f0f",
-				textShadow: "0 0 5px #f0f"
+				color: "#ffb000",
+				textShadow: "0 0 5px #ffb000"
 			}}>Sign the Guestbook</h3>
                 <button
                   type="button"
@@ -260,8 +260,8 @@ var GuestbookForm = class extends HTMLElement {
                   style=${{
 				padding: "0.5rem 1rem",
 				backgroundColor: "rgba(0, 0, 0, 0.3)",
-				color: "#0ff",
-				border: "1px solid #0ff",
+				color: "#0f0",
+				border: "1px solid #0f0",
 				border: "none",
 				borderRadius: "4px",
 				cursor: "pointer",
@@ -277,7 +277,7 @@ var GuestbookForm = class extends HTMLElement {
 				display: "block",
 				marginBottom: "0.5rem",
 				fontWeight: "bold",
-				color: "#0ff"
+				color: "#0f0"
 			}}>
                   Your Name:
                 </label>
@@ -290,12 +290,12 @@ var GuestbookForm = class extends HTMLElement {
                   style=${{
 				width: "100%",
 				padding: "0.5rem",
-				border: "1px solid #0ff",
+				border: "1px solid #0f0",
 				borderRadius: "4px",
 				fontSize: "1rem",
 				boxSizing: "border-box",
 				backgroundColor: "rgba(0, 255, 255, 0.05)",
-				color: "#0ff",
+				color: "#0f0",
 				fontFamily: "'Courier New', monospace"
 			}}
                 />
@@ -306,7 +306,7 @@ var GuestbookForm = class extends HTMLElement {
 				display: "block",
 				marginBottom: "0.5rem",
 				fontWeight: "bold",
-				color: "#0ff"
+				color: "#0f0"
 			}}>
                   Your Message:
                 </label>
@@ -319,14 +319,14 @@ var GuestbookForm = class extends HTMLElement {
                   style=${{
 				width: "100%",
 				padding: "0.5rem",
-				border: "1px solid #0ff",
+				border: "1px solid #0f0",
 				borderRadius: "4px",
 				fontSize: "1rem",
 				fontFamily: "'Courier New', monospace",
 				boxSizing: "border-box",
 				resize: "vertical",
 				backgroundColor: "rgba(0, 255, 255, 0.05)",
-				color: "#0ff"
+				color: "#0f0"
 			}}
                 />
               </div>
@@ -341,11 +341,11 @@ var GuestbookForm = class extends HTMLElement {
                   disabled=${isSubmitting.value}
                   style=${{
 				padding: "0.75rem 2rem",
-				backgroundColor: isSubmitting.value ? "rgba(100, 100, 100, 0.3)" : "rgba(255, 0, 255, 0.2)",
-				color: isSubmitting.value ? "#666" : "#f0f",
-				border: `2px solid ${isSubmitting.value ? "#666" : "#f0f"}`,
-				textShadow: isSubmitting.value ? "none" : "0 0 5px #f0f",
-				boxShadow: isSubmitting.value ? "none" : "0 0 10px rgba(255, 0, 255, 0.5)",
+				backgroundColor: isSubmitting.value ? "rgba(100, 100, 100, 0.3)" : "rgba(255, 176, 0, 0.2)",
+				color: isSubmitting.value ? "#666" : "#ffb000",
+				border: `2px solid ${isSubmitting.value ? "#666" : "#ffb000"}`,
+				textShadow: isSubmitting.value ? "none" : "0 0 5px #ffb000",
+				boxShadow: isSubmitting.value ? "none" : "0 0 10px rgba(255, 176, 0, 0.5)",
 				borderRadius: "4px",
 				fontSize: "1rem",
 				fontWeight: "bold",
@@ -363,7 +363,7 @@ var GuestbookForm = class extends HTMLElement {
 			}}>
                   <label style=${{
 				fontWeight: "bold",
-				color: "#0ff",
+				color: "#0f0",
 				fontSize: "0.9rem"
 			}}>
                     Color:
@@ -431,8 +431,8 @@ var GuestbookList = class extends HTMLElement {
         <div style=${{ fontFamily: "'Courier New', monospace" }}>
           <h2 style=${{
 				margin: "0 0 1rem 0",
-				color: "#0ff",
-				textShadow: "0 0 10px #0ff"
+				color: "#0f0",
+				textShadow: "0 0 10px #0f0"
 			}}>Guestbook Entries</h2>
           
           ${entries.value.length === 0 ? html`
@@ -449,7 +449,7 @@ var GuestbookList = class extends HTMLElement {
                 <div key=${entry.id} style=${{
 				padding: "1rem",
 				marginBottom: "1rem",
-				border: `2px solid ${entry.color || "#0ff"}`,
+				border: `2px solid ${entry.color || "#0f0"}`,
 				borderRadius: "8px",
 				backgroundColor: "rgba(10, 14, 39, 0.6)",
 				boxShadow: `0 0 10px ${entry.color || "#0ff"}40`

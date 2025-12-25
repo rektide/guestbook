@@ -12,15 +12,15 @@ class VisitorCounter extends HTMLElement {
     const Component = () => html`
       <div style=${{ 
         padding: '1rem',
-        border: '2px solid #0ff',
+        border: '2px solid #0f0',
         borderRadius: '8px',
         textAlign: 'center',
-        backgroundColor: 'rgba(0, 255, 255, 0.05)',
+        backgroundColor: 'rgba(0, 255, 0, 0.05)',
         fontFamily: '\'Courier New\', monospace',
-        boxShadow: '0 0 10px rgba(0, 255, 255, 0.3)'
+        boxShadow: '0 0 10px rgba(0, 255, 0, 0.3)'
       }}>
-        <h3 style=${{ margin: '0 0 0.5rem 0', color: '#0ff', textShadow: '0 0 5px #0ff' }}>Total Visitors</h3>
-        <div style=${{ fontSize: '2rem', fontWeight: 'bold', color: '#0ff', textShadow: '0 0 10px #0ff' }}>
+        <h3 style=${{ margin: '0 0 0.5rem 0', color: '#0f0', textShadow: '0 0 5px #0f0' }}>Total Visitors</h3>
+        <div style=${{ fontSize: '2rem', fontWeight: 'bold', color: '#0f0', textShadow: '0 0 10px #0f0' }}>
           ${visitorCount.value.toLocaleString()}
         </div>
       </div>
