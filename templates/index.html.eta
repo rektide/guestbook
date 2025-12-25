@@ -89,13 +89,13 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="page-header">
+  <div class="container" role="main">
+    <header class="page-header" role="banner">
       <h1>📖 Welcome to nan-falcon's Guestbook</h1>
       <p>Leave your mark and share your thoughts!</p>
     </header>
     
-    <div class="stats-grid">
+    <div class="stats-grid" role="region" aria-label="Visitor statistics">
       <div class="card">
         <visitor-counter></visitor-counter>
       </div>
@@ -104,7 +104,7 @@
       </div>
     </div>
 
-    <div class="card" style="margin-top: 2rem; padding: 1.5rem;">
+    <div class="card" style="margin-top: 2rem; padding: 1.5rem;" role="region" aria-label="Guestbook">
       <guestbook-list>
         <guestbook-form slot="form-slot"></guestbook-form>
       </guestbook-list>

@@ -108,6 +108,8 @@ class GuestbookForm extends HTMLElement {
           ${!isExpanded.value ? html`
             <button
               onClick=${handleToggle}
+              aria-expanded="${isExpanded.value}"
+              aria-label="Open guestbook sign form"
               style=${{
                 padding: '0.75rem 1.5rem',
                 display: 'inline-block',
@@ -128,7 +130,7 @@ class GuestbookForm extends HTMLElement {
               ✏️ Sign the Guestbook
             </button>
           ` : html`
-            <form onSubmit=${handleSubmit} style=${{ 
+            <form onSubmit=${handleSubmit} aria-label="Sign the guestbook form" style=${{ 
               padding: '1.5rem',
               border: '2px solid #ffb000',
               borderRadius: '8px',
@@ -141,6 +143,7 @@ class GuestbookForm extends HTMLElement {
                 <button
                   type="button"
                   onClick=${handleToggle}
+                  aria-label="Close form"
                   style=${{
                     padding: '0.5rem 1rem',
                     backgroundColor: 'rgba(0, 0, 0, 0.3)',
@@ -157,15 +160,18 @@ class GuestbookForm extends HTMLElement {
               </div>
               
               <div style=${{ marginBottom: '1rem' }}>
-                <label style=${{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#0f0' }}>
+                <label for="guestbook-name" style=${{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#0f0' }}>
                   Your Name:
                 </label>
                 <input
+                  id="guestbook-name"
                   type="text"
                   value=${name.value}
                   onInput=${(e: any) => name.value = e.target.value}
                   placeholder="Enter your name"
                   disabled=${isSubmitting.value}
+                  required
+                  aria-required="true"
                   style=${{ 
                     width: '100%',
                     padding: '0.5rem',
@@ -181,15 +187,18 @@ class GuestbookForm extends HTMLElement {
               </div>
 
               <div style=${{ marginBottom: '1rem' }}>
-                <label style=${{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#0f0' }}>
+                <label for="guestbook-message" style=${{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#0f0' }}>
                   Your Message:
                 </label>
                 <textarea
+                  id="guestbook-message"
                   value=${message.value}
                   onInput=${(e: any) => message.value = e.target.value}
                   placeholder="Leave a message..."
                   disabled=${isSubmitting.value}
                   rows="4"
+                  required
+                  aria-required="true"
                   style=${{ 
                     width: '100%',
                     padding: '0.5rem',
@@ -209,6 +218,8 @@ class GuestbookForm extends HTMLElement {
                 <button
                   type="submit"
                   disabled=${isSubmitting.value}
+                  aria-label="Submit guestbook entry"
+                  aria-busy=${isSubmitting.value}
                   style=${{ 
                     padding: '0.75rem 2rem',
                     backgroundColor: isSubmitting.value ? 'rgba(100, 100, 100, 0.3)' : 'rgba(255, 176, 0, 0.2)',
@@ -227,14 +238,16 @@ class GuestbookForm extends HTMLElement {
                 </button>
 
                 <div style=${{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <label style=${{ fontWeight: 'bold', color: '#0f0', fontSize: '0.9rem' }}>
+                  <label for="guestbook-color" style=${{ fontWeight: 'bold', color: '#0f0', fontSize: '0.9rem' }}>
                     Color:
                   </label>
                   <input
+                    id="guestbook-color"
                     type="color"
                     value=${color.value}
                     onInput=${(e: any) => color.value = e.target.value}
                     disabled=${isSubmitting.value}
+                    aria-label="Choose entry border color"
                     style=${{ 
                       width: '50px',
                       height: '35px',

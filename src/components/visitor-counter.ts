@@ -10,7 +10,7 @@ class VisitorCounter extends HTMLElement {
     this.incrementCount();
 
     const Component = () => html`
-      <div style=${{ 
+      <div role="status" aria-live="polite" aria-label="Total visitor count" style=${{ 
         padding: '1rem',
         border: '2px solid #0f0',
         borderRadius: '8px',
@@ -22,7 +22,7 @@ class VisitorCounter extends HTMLElement {
         boxSizing: 'border-box'
       }}>
         <h3 style=${{ margin: '0 0 0.5rem 0', color: '#0f0', textShadow: '0 0 5px #0f0' }}>Total Visitors</h3>
-        <div style=${{ fontSize: '2rem', fontWeight: 'bold', color: '#0f0', textShadow: '0 0 10px #0f0' }}>
+        <div style=${{ fontSize: '2rem', fontWeight: 'bold', color: '#0f0', textShadow: '0 0 10px #0f0' }} aria-label="${visitorCount.value} visitors">
           ${visitorCount.value.toLocaleString()}
         </div>
       </div>

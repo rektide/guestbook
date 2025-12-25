@@ -20,7 +20,7 @@ class WelcomeBack extends HTMLElement {
         : `Welcome back! This is visit #${visitCount.value} 🎉`;
 
       return html`
-        <div style=${{ 
+        <div role="status" aria-live="polite" aria-label="Visit counter" style={{ 
           padding: '1rem',
           border: '2px solid #ffb000',
           borderRadius: '8px',
@@ -31,7 +31,7 @@ class WelcomeBack extends HTMLElement {
           height: '100%',
           boxSizing: 'border-box'
         }}>
-          <div style=${{ fontSize: '1.2rem', fontWeight: 'bold', color: '#ffb000', textShadow: '0 0 5px #ffb000' }}>
+          <div style=${{ fontSize: '1.2rem', fontWeight: 'bold', color: '#ffb000', textShadow: '0 0 5px #ffb000' }} aria-label="${message}">
             ${message}
           </div>
         </div>

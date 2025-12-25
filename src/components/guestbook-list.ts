@@ -35,7 +35,7 @@ class GuestbookList extends HTMLElement {
       }
 
       return html`
-        <div style=${{ fontFamily: '\'Courier New\', monospace' }}>
+        <div role="feed" aria-label="Guestbook entries" style=${{ fontFamily: '\'Courier New\', monospace' }}>
           <h2 style=${{ margin: '0 0 1rem 0', color: '#0f0', textShadow: '0 0 10px #0f0' }}>Guestbook Entries</h2>
           
           ${entries.value.length === 0 ? html`
@@ -49,7 +49,7 @@ class GuestbookList extends HTMLElement {
           ` : html`
             <div>
               ${entries.value.map(entry => html`
-                <div key=${entry.id} style=${{ 
+                <div key=${entry.id} role="article" aria-label="Entry by ${entry.name}" style=${{ 
                   padding: '1rem',
                   marginBottom: '1rem',
                   border: `2px solid ${entry.color || '#0f0'}`,

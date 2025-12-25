@@ -9,7 +9,7 @@ var VisitorCounter = class extends HTMLElement {
 		this.fetchCount();
 		this.incrementCount();
 		const Component = () => html`
-      <div style=${{
+      <div role="status" aria-live="polite" aria-label="Total visitor count" style=${{
 			padding: "1rem",
 			border: "2px solid #0f0",
 			borderRadius: "8px",
@@ -30,7 +30,7 @@ var VisitorCounter = class extends HTMLElement {
 			fontWeight: "bold",
 			color: "#0f0",
 			textShadow: "0 0 10px #0f0"
-		}}>
+		}} aria-label="${visitorCount.value} visitors">
           ${visitorCount.value.toLocaleString()}
         </div>
       </div>
@@ -68,25 +68,26 @@ var WelcomeBack = class extends HTMLElement {
 		this.trackVisit(userId);
 		const Component = () => {
 			if (isLoading$1.value) return html`<div>Loading...</div>`;
+			const message$1 = visitCount.value === 1 ? "Welcome to our guestbook! 👋" : `Welcome back! This is visit #${visitCount.value} 🎉`;
 			return html`
-        <div style=${{
-				padding: "1rem",
-				border: "2px solid #ffb000",
-				borderRadius: "8px",
-				textAlign: "center",
-				backgroundColor: "rgba(255, 176, 0, 0.05)",
-				fontFamily: "'Courier New', monospace",
-				boxShadow: "0 0 10px rgba(255, 176, 0, 0.3)",
-				height: "100%",
-				boxSizing: "border-box"
-			}}>
+        <div role="status" aria-live="polite" aria-label="Visit counter" style={{ 
+          padding: '1rem',
+          border: '2px solid #ffb000',
+          borderRadius: '8px',
+          textAlign: 'center',
+          backgroundColor: 'rgba(255, 176, 0, 0.05)',
+          fontFamily: '\'Courier New\', monospace',
+          boxShadow: '0 0 10px rgba(255, 176, 0, 0.3)',
+          height: '100%',
+          boxSizing: 'border-box'
+        }}>
           <div style=${{
 				fontSize: "1.2rem",
 				fontWeight: "bold",
 				color: "#ffb000",
 				textShadow: "0 0 5px #ffb000"
-			}}>
-            ${visitCount.value === 1 ? "Welcome to our guestbook! 👋" : `Welcome back! This is visit #${visitCount.value} 🎉`}
+			}} aria-label="${message$1}">
+            ${message$1}
           </div>
         </div>
       `;
@@ -219,6 +220,8 @@ var GuestbookForm = class extends HTMLElement {
           ${!isExpanded.value ? html`
             <button
               onClick=${handleToggle}
+              aria-expanded="${isExpanded.value}"
+              aria-label="Open guestbook sign form"
               style=${{
 				padding: "0.75rem 1.5rem",
 				display: "inline-block",
@@ -239,7 +242,7 @@ var GuestbookForm = class extends HTMLElement {
               ✏️ Sign the Guestbook
             </button>
           ` : html`
-            <form onSubmit=${handleSubmit} style=${{
+            <form onSubmit=${handleSubmit} aria-label="Sign the guestbook form" style=${{
 				padding: "1.5rem",
 				border: "2px solid #ffb000",
 				borderRadius: "8px",
@@ -261,6 +264,7 @@ var GuestbookForm = class extends HTMLElement {
                 <button
                   type="button"
                   onClick=${handleToggle}
+                  aria-label="Close form"
                   style=${{
 				padding: "0.5rem 1rem",
 				backgroundColor: "rgba(0, 0, 0, 0.3)",
@@ -277,7 +281,7 @@ var GuestbookForm = class extends HTMLElement {
               </div>
               
               <div style=${{ marginBottom: "1rem" }}>
-                <label style=${{
+                <label for="guestbook-name" style=${{
 				display: "block",
 				marginBottom: "0.5rem",
 				fontWeight: "bold",
@@ -286,11 +290,14 @@ var GuestbookForm = class extends HTMLElement {
                   Your Name:
                 </label>
                 <input
+                  id="guestbook-name"
                   type="text"
                   value=${name.value}
                   onInput=${(e) => name.value = e.target.value}
                   placeholder="Enter your name"
                   disabled=${isSubmitting.value}
+                  required
+                  aria-required="true"
                   style=${{
 				width: "100%",
 				padding: "0.5rem",
@@ -306,7 +313,7 @@ var GuestbookForm = class extends HTMLElement {
               </div>
 
               <div style=${{ marginBottom: "1rem" }}>
-                <label style=${{
+                <label for="guestbook-message" style=${{
 				display: "block",
 				marginBottom: "0.5rem",
 				fontWeight: "bold",
@@ -315,11 +322,14 @@ var GuestbookForm = class extends HTMLElement {
                   Your Message:
                 </label>
                 <textarea
+                  id="guestbook-message"
                   value=${message.value}
                   onInput=${(e) => message.value = e.target.value}
                   placeholder="Leave a message..."
                   disabled=${isSubmitting.value}
                   rows="4"
+                  required
+                  aria-required="true"
                   style=${{
 				width: "100%",
 				padding: "0.5rem",
@@ -343,6 +353,8 @@ var GuestbookForm = class extends HTMLElement {
                 <button
                   type="submit"
                   disabled=${isSubmitting.value}
+                  aria-label="Submit guestbook entry"
+                  aria-busy=${isSubmitting.value}
                   style=${{
 				padding: "0.75rem 2rem",
 				backgroundColor: isSubmitting.value ? "rgba(100, 100, 100, 0.3)" : "rgba(255, 176, 0, 0.2)",
@@ -365,7 +377,7 @@ var GuestbookForm = class extends HTMLElement {
 				alignItems: "center",
 				gap: "0.75rem"
 			}}>
-                  <label style=${{
+                  <label for="guestbook-color" style=${{
 				fontWeight: "bold",
 				color: "#0f0",
 				fontSize: "0.9rem"
@@ -373,10 +385,12 @@ var GuestbookForm = class extends HTMLElement {
                     Color:
                   </label>
                   <input
+                    id="guestbook-color"
                     type="color"
                     value=${color.value}
                     onInput=${(e) => color.value = e.target.value}
                     disabled=${isSubmitting.value}
+                    aria-label="Choose entry border color"
                     style=${{
 				width: "50px",
 				height: "35px",
@@ -432,7 +446,7 @@ var GuestbookList = class extends HTMLElement {
 		const Component = () => {
 			if (isLoading.value) return html`<div>Loading entries...</div>`;
 			return html`
-        <div style=${{ fontFamily: "'Courier New', monospace" }}>
+        <div role="feed" aria-label="Guestbook entries" style=${{ fontFamily: "'Courier New', monospace" }}>
           <h2 style=${{
 				margin: "0 0 1rem 0",
 				color: "#0f0",
@@ -450,7 +464,7 @@ var GuestbookList = class extends HTMLElement {
           ` : html`
             <div>
               ${entries.value.map((entry) => html`
-                <div key=${entry.id} style=${{
+                <div key=${entry.id} role="article" aria-label="Entry by ${entry.name}" style=${{
 				padding: "1rem",
 				marginBottom: "1rem",
 				border: `2px solid ${entry.color || "#0f0"}`,
