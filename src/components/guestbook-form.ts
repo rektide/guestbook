@@ -108,20 +108,19 @@ class GuestbookForm extends HTMLElement {
             <button
               onClick=${handleToggle}
               style=${{
-                width: '100%',
-                padding: '1rem',
+                padding: '0.75rem 1.5rem',
+                display: 'inline-block',
                 backgroundColor: '#4ae2a0',
                 color: 'white',
                 border: 'none',
                 borderRadius: '8px',
-                fontSize: '1.2rem',
+                fontSize: '1rem',
                 fontWeight: 'bold',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
                 boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
               }}
-              onmouseover="this.style.backgroundColor='#3dd190'"
-              onmouseout="this.style.backgroundColor='#4ae2a0'"
+
             >
               ✏️ Sign the Guestbook
             </button>

@@ -24,8 +24,9 @@ class GuestbookList extends HTMLElement {
       this.fetchEntries();
     });
     
-    // Create container for the list, keeping slots intact
+    // Create container for the list
     this.container = document.createElement('div');
+    // Insert at the beginning so form slot stays at the end
     this.insertBefore(this.container, this.firstChild);
 
     const Component = () => {
@@ -78,10 +79,6 @@ class GuestbookList extends HTMLElement {
 
     const update = () => {
       render(Component(), this.container);
-      
-      // Move slotted elements to the end
-      const slottedElements = Array.from(this.querySelectorAll('[slot="form-slot"]'));
-      slottedElements.forEach(el => this.appendChild(el));
     };
 
     entries.subscribe(update);
