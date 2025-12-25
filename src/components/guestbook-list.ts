@@ -35,8 +35,8 @@ class GuestbookList extends HTMLElement {
       }
 
       return html`
-        <div style=${{ fontFamily: 'system-ui, sans-serif' }}>
-          <h2 style=${{ margin: '0 0 1rem 0', color: '#333' }}>Guestbook Entries</h2>
+        <div style=${{ fontFamily: '\'Courier New\', monospace' }}>
+          <h2 style=${{ margin: '0 0 1rem 0', color: '#0ff', textShadow: '0 0 10px #0ff' }}>Guestbook Entries</h2>
           
           ${entries.value.length === 0 ? html`
             <div style=${{ 
@@ -52,9 +52,10 @@ class GuestbookList extends HTMLElement {
                 <div key=${entry.id} style=${{ 
                   padding: '1rem',
                   marginBottom: '1rem',
-                  border: `3px solid ${entry.color || '#4a90e2'}`,
+                  border: `2px solid ${entry.color || '#0ff'}`,
                   borderRadius: '8px',
-                  backgroundColor: '#fff'
+                  backgroundColor: 'rgba(10, 14, 39, 0.6)',
+                  boxShadow: `0 0 10px ${entry.color || '#0ff'}40`
                 }}>
                   <div style=${{ 
                     display: 'flex',
@@ -62,11 +63,11 @@ class GuestbookList extends HTMLElement {
                     marginBottom: '0.5rem'
                   }}>
                     <strong style=${{ color: entry.color || '#4a90e2' }}>${entry.name}</strong>
-                    <span style=${{ color: '#888', fontSize: '0.9rem' }}>
+                    <span style=${{ color: '#aaa', fontSize: '0.9rem' }}>
                       ${new Date(entry.timestamp).toLocaleString()}
                     </span>
                   </div>
-                  <div style=${{ color: '#555', lineHeight: '1.5' }}>
+                  <div style=${{ color: '#ccc', lineHeight: '1.5' }}>
                     ${entry.message}
                   </div>
                 </div>

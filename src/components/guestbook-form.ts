@@ -111,15 +111,17 @@ class GuestbookForm extends HTMLElement {
               style=${{
                 padding: '0.75rem 1.5rem',
                 display: 'inline-block',
-                backgroundColor: '#4ae2a0',
-                color: 'white',
-                border: 'none',
+                backgroundColor: 'rgba(255, 0, 255, 0.2)',
+                color: '#f0f',
+                border: '2px solid #f0f',
                 borderRadius: '8px',
                 fontSize: '1rem',
                 fontWeight: 'bold',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                boxShadow: '0 0 10px rgba(255, 0, 255, 0.5)',
+                textShadow: '0 0 5px #f0f',
+                fontFamily: '\'Courier New\', monospace'
               }}
 
             >
@@ -128,19 +130,22 @@ class GuestbookForm extends HTMLElement {
           ` : html`
             <form onSubmit=${handleSubmit} style=${{ 
               padding: '1.5rem',
-              border: '2px solid #4ae2a0',
+              border: '2px solid #f0f',
               borderRadius: '8px',
-              backgroundColor: '#f0fff8',
-              fontFamily: 'system-ui, sans-serif'
+              backgroundColor: 'rgba(255, 0, 255, 0.05)',
+              fontFamily: '\'Courier New\', monospace',
+              boxShadow: '0 0 20px rgba(255, 0, 255, 0.3)'
             }}>
               <div style=${{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h3 style=${{ margin: 0, color: '#333' }}>Sign the Guestbook</h3>
+                <h3 style=${{ margin: 0, color: '#f0f', textShadow: '0 0 5px #f0f' }}>Sign the Guestbook</h3>
                 <button
                   type="button"
                   onClick=${handleToggle}
                   style=${{
                     padding: '0.5rem 1rem',
-                    backgroundColor: '#e0e0e0',
+                    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                    color: '#0ff',
+                    border: '1px solid #0ff',
                     border: 'none',
                     borderRadius: '4px',
                     cursor: 'pointer',
@@ -152,7 +157,7 @@ class GuestbookForm extends HTMLElement {
               </div>
               
               <div style=${{ marginBottom: '1rem' }}>
-                <label style=${{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#555' }}>
+                <label style=${{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#0ff' }}>
                   Your Name:
                 </label>
                 <input
@@ -164,16 +169,19 @@ class GuestbookForm extends HTMLElement {
                   style=${{ 
                     width: '100%',
                     padding: '0.5rem',
-                    border: '1px solid #ccc',
+                    border: '1px solid #0ff',
                     borderRadius: '4px',
                     fontSize: '1rem',
-                    boxSizing: 'border-box'
+                    boxSizing: 'border-box',
+                    backgroundColor: 'rgba(0, 255, 255, 0.05)',
+                    color: '#0ff',
+                    fontFamily: '\'Courier New\', monospace'
                   }}
                 />
               </div>
 
               <div style=${{ marginBottom: '1rem' }}>
-                <label style=${{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#555' }}>
+                <label style=${{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold', color: '#0ff' }}>
                   Your Message:
                 </label>
                 <textarea
@@ -185,12 +193,14 @@ class GuestbookForm extends HTMLElement {
                   style=${{ 
                     width: '100%',
                     padding: '0.5rem',
-                    border: '1px solid #ccc',
+                    border: '1px solid #0ff',
                     borderRadius: '4px',
                     fontSize: '1rem',
-                    fontFamily: 'system-ui, sans-serif',
+                    fontFamily: '\'Courier New\', monospace',
                     boxSizing: 'border-box',
-                    resize: 'vertical'
+                    resize: 'vertical',
+                    backgroundColor: 'rgba(0, 255, 255, 0.05)',
+                    color: '#0ff'
                   }}
                 />
               </div>
@@ -201,9 +211,11 @@ class GuestbookForm extends HTMLElement {
                   disabled=${isSubmitting.value}
                   style=${{ 
                     padding: '0.75rem 2rem',
-                    backgroundColor: isSubmitting.value ? '#ccc' : '#4ae2a0',
-                    color: '#fff',
-                    border: 'none',
+                    backgroundColor: isSubmitting.value ? 'rgba(100, 100, 100, 0.3)' : 'rgba(255, 0, 255, 0.2)',
+                    color: isSubmitting.value ? '#666' : '#f0f',
+                    border: `2px solid ${isSubmitting.value ? '#666' : '#f0f'}`,
+                    textShadow: isSubmitting.value ? 'none' : '0 0 5px #f0f',
+                    boxShadow: isSubmitting.value ? 'none' : '0 0 10px rgba(255, 0, 255, 0.5)',
                     borderRadius: '4px',
                     fontSize: '1rem',
                     fontWeight: 'bold',
@@ -215,7 +227,7 @@ class GuestbookForm extends HTMLElement {
                 </button>
 
                 <div style=${{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <label style=${{ fontWeight: 'bold', color: '#555', fontSize: '0.9rem' }}>
+                  <label style=${{ fontWeight: 'bold', color: '#0ff', fontSize: '0.9rem' }}>
                     Color:
                   </label>
                   <input
