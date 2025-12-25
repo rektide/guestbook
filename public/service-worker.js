@@ -146,8 +146,16 @@ async function queueOfflineEntry(data) {
     synced: false
   });
   
+  // Get queue count
+  const count = await new Promise((resolve) => {
+    const countRequest = store.count();
+    countRequest.onsuccess = () => resolve(countRequest.result);
+    countRequest.onerror = () => resolve(0);
+  });
+  
   // Notify clients that an entry was queued
   notifyClients({ type: 'entry-queued', data });
+  notifyClients({ type: 'queue-updated', count });
 }
 
 // Process queued entries when back online
@@ -181,6 +189,14 @@ async function processOfflineQueue() {
       }
     }
   }
+  
+  // Notify clients of updated queue count
+  const count = await new Promise((resolve) => {
+    const countRequest = store.count();
+    countRequest.onsuccess = () => resolve(countRequest.result);
+    countRequest.onerror = () => resolve(0);
+  });
+  notifyClients({ type: 'queue-updated', count });
 }
 
 // Open IndexedDB

@@ -3,6 +3,7 @@ import './components/visitor-counter.ts';
 import './components/welcome-back.ts';
 import './components/guestbook-form.ts';
 import './components/guestbook-list.ts';
+import './components/offline-indicator.ts';
 
 // Import and initialize service worker
 import { swManager } from './service-worker-manager.ts';
