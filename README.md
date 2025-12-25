@@ -7,6 +7,7 @@ A modern guestbook application built with:
 - **Web Components** - Custom elements for encapsulation
 - **TypeScript** - Type safety
 - **tsdown** - Fast TypeScript bundler
+- **Hono** - Fast web framework
 - **Node.js SQLite** - Built-in database support
 
 ## Features
@@ -52,3 +53,7 @@ All components are Web Components using Preact and signals:
 - **Web Components** - Encapsulated with Shadow DOM
 - **Signals** - Reactive state without virtual DOM diffing
 - **SQLite** - Node.js built-in database (no external dependencies)
+- **Component-based APIs** - Each component has its own API namespace:
+  - `/api/visitor-counter` - Visitor counter endpoints
+  - `/api/welcome-back` - User visit tracking endpoints
+  - `/api/guestbook` - Guestbook entry endpoints
