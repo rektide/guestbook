@@ -86,12 +86,46 @@
     </div>
 
     <div class="card" style="margin-top: 2rem; padding: 1.5rem;">
-      <guestbook-list></guestbook-list>
+      <guestbook-list>
+        <button 
+          slot="footer-action" 
+          id="add-entry-btn"
+          style="
+            padding: 1rem 1.5rem;
+            background-color: #4ae2a0;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+          "
+          onmouseover="this.style.transform='scale(1.1)'"
+          onmouseout="this.style.transform='scale(1)'"
+        >
+          ✏️ Sign
+        </button>
+      </guestbook-list>
     </div>
 
     <div class="card" style="margin-top: 2rem;">
-      <guestbook-form></guestbook-form>
+      <guestbook-form id="guestbook-form"></guestbook-form>
     </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('add-entry-btn');
+        const form = document.getElementById('guestbook-form');
+        btn.addEventListener('click', () => {
+          form.toggle();
+          setTimeout(() => {
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 100);
+        });
+      });
+    </script>
   </div>
 
   <script type="module" src="/dist/client.js"></script>

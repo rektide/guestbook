@@ -126,11 +126,15 @@ const name = signal("");
 const message = signal("");
 const color = signal("#4a90e2");
 const isSubmitting = signal(false);
+const isVisible = signal(false);
 var GuestbookForm = class extends HTMLElement {
 	connectedCallback() {
 		const shadow = this.attachShadow({ mode: "open" });
 		const container = document.createElement("div");
 		shadow.appendChild(container);
+		this.toggle = () => {
+			isVisible.value = !isVisible.value;
+		};
 		const handleSubmit = async (e) => {
 			e.preventDefault();
 			if (!name.value.trim() || !message.value.trim()) {
@@ -151,6 +155,7 @@ var GuestbookForm = class extends HTMLElement {
 					name.value = "";
 					message.value = "";
 					color.value = "#4a90e2";
+					isVisible.value = false;
 					window.dispatchEvent(new CustomEvent("guestbook-updated"));
 				}
 			} catch (err) {
@@ -160,131 +165,160 @@ var GuestbookForm = class extends HTMLElement {
 				isSubmitting.value = false;
 			}
 		};
-		const Component = () => html`
-      <form onSubmit=${handleSubmit} style=${{
-			padding: "1.5rem",
-			border: "2px solid #4ae2a0",
-			borderRadius: "8px",
-			backgroundColor: "#f0fff8",
-			fontFamily: "system-ui, sans-serif",
-			marginBottom: "2rem"
-		}}>
-        <h2 style=${{
-			margin: "0 0 1rem 0",
-			color: "#333"
-		}}>Sign the Guestbook</h2>
-        
-        <div style=${{ marginBottom: "1rem" }}>
-          <label style=${{
-			display: "block",
-			marginBottom: "0.5rem",
-			fontWeight: "bold",
-			color: "#555"
-		}}>
-            Your Name:
-          </label>
-          <input
-            type="text"
-            value=${name.value}
-            onInput=${(e) => name.value = e.target.value}
-            placeholder="Enter your name"
+		const handleCancel = () => {
+			isVisible.value = false;
+			name.value = "";
+			message.value = "";
+			color.value = "#4a90e2";
+		};
+		const Component = () => {
+			if (!isVisible.value) return html`<div style=${{ display: "none" }}></div>`;
+			return html`
+        <form onSubmit=${handleSubmit} style=${{
+				padding: "1.5rem",
+				border: "2px solid #4ae2a0",
+				borderRadius: "8px",
+				backgroundColor: "#f0fff8",
+				fontFamily: "system-ui, sans-serif"
+			}}>
+          <div style=${{
+				display: "flex",
+				justifyContent: "space-between",
+				alignItems: "center",
+				marginBottom: "1rem"
+			}}>
+            <h2 style=${{
+				margin: 0,
+				color: "#333"
+			}}>Sign the Guestbook</h2>
+            <button
+              type="button"
+              onClick=${handleCancel}
+              style=${{
+				padding: "0.5rem 1rem",
+				backgroundColor: "#e0e0e0",
+				border: "none",
+				borderRadius: "4px",
+				cursor: "pointer",
+				fontWeight: "bold"
+			}}
+            >
+              Cancel
+            </button>
+          </div>
+          
+          <div style=${{ marginBottom: "1rem" }}>
+            <label style=${{
+				display: "block",
+				marginBottom: "0.5rem",
+				fontWeight: "bold",
+				color: "#555"
+			}}>
+              Your Name:
+            </label>
+            <input
+              type="text"
+              value=${name.value}
+              onInput=${(e) => name.value = e.target.value}
+              placeholder="Enter your name"
+              disabled=${isSubmitting.value}
+              style=${{
+				width: "100%",
+				padding: "0.5rem",
+				border: "1px solid #ccc",
+				borderRadius: "4px",
+				fontSize: "1rem",
+				boxSizing: "border-box"
+			}}
+            />
+          </div>
+
+          <div style=${{ marginBottom: "1rem" }}>
+            <label style=${{
+				display: "block",
+				marginBottom: "0.5rem",
+				fontWeight: "bold",
+				color: "#555"
+			}}>
+              Your Message:
+            </label>
+            <textarea
+              value=${message.value}
+              onInput=${(e) => message.value = e.target.value}
+              placeholder="Leave a message..."
+              disabled=${isSubmitting.value}
+              rows="4"
+              style=${{
+				width: "100%",
+				padding: "0.5rem",
+				border: "1px solid #ccc",
+				borderRadius: "4px",
+				fontSize: "1rem",
+				fontFamily: "system-ui, sans-serif",
+				boxSizing: "border-box",
+				resize: "vertical"
+			}}
+            />
+          </div>
+
+          <div style=${{
+				marginBottom: "1rem",
+				display: "flex",
+				alignItems: "center",
+				gap: "0.75rem"
+			}}>
+            <label style=${{
+				fontWeight: "bold",
+				color: "#555"
+			}}>
+              Pick a Color:
+            </label>
+            <input
+              type="color"
+              value=${color.value}
+              onInput=${(e) => color.value = e.target.value}
+              disabled=${isSubmitting.value}
+              style=${{
+				width: "60px",
+				height: "40px",
+				border: "2px solid #ccc",
+				borderRadius: "4px",
+				cursor: isSubmitting.value ? "not-allowed" : "pointer"
+			}}
+            />
+            <span style=${{
+				padding: "0.5rem 1rem",
+				backgroundColor: color.value,
+				color: "#fff",
+				borderRadius: "4px",
+				fontSize: "0.9rem",
+				fontWeight: "bold",
+				textShadow: "1px 1px 2px rgba(0,0,0,0.3)"
+			}}>
+              ${color.value}
+            </span>
+          </div>
+
+          <button
+            type="submit"
             disabled=${isSubmitting.value}
             style=${{
-			width: "100%",
-			padding: "0.5rem",
-			border: "1px solid #ccc",
-			borderRadius: "4px",
-			fontSize: "1rem",
-			boxSizing: "border-box"
-		}}
-          />
-        </div>
-
-        <div style=${{ marginBottom: "1rem" }}>
-          <label style=${{
-			display: "block",
-			marginBottom: "0.5rem",
-			fontWeight: "bold",
-			color: "#555"
-		}}>
-            Your Message:
-          </label>
-          <textarea
-            value=${message.value}
-            onInput=${(e) => message.value = e.target.value}
-            placeholder="Leave a message..."
-            disabled=${isSubmitting.value}
-            rows="4"
-            style=${{
-			width: "100%",
-			padding: "0.5rem",
-			border: "1px solid #ccc",
-			borderRadius: "4px",
-			fontSize: "1rem",
-			fontFamily: "system-ui, sans-serif",
-			boxSizing: "border-box",
-			resize: "vertical"
-		}}
-          />
-        </div>
-
-        <div style=${{
-			marginBottom: "1rem",
-			display: "flex",
-			alignItems: "center",
-			gap: "0.75rem"
-		}}>
-          <label style=${{
-			fontWeight: "bold",
-			color: "#555"
-		}}>
-            Pick a Color:
-          </label>
-          <input
-            type="color"
-            value=${color.value}
-            onInput=${(e) => color.value = e.target.value}
-            disabled=${isSubmitting.value}
-            style=${{
-			width: "60px",
-			height: "40px",
-			border: "2px solid #ccc",
-			borderRadius: "4px",
-			cursor: isSubmitting.value ? "not-allowed" : "pointer"
-		}}
-          />
-          <span style=${{
-			padding: "0.5rem 1rem",
-			backgroundColor: color.value,
-			color: "#fff",
-			borderRadius: "4px",
-			fontSize: "0.9rem",
-			fontWeight: "bold",
-			textShadow: "1px 1px 2px rgba(0,0,0,0.3)"
-		}}>
-            ${color.value}
-          </span>
-        </div>
-
-        <button
-          type="submit"
-          disabled=${isSubmitting.value}
-          style=${{
-			padding: "0.75rem 2rem",
-			backgroundColor: isSubmitting.value ? "#ccc" : "#4ae2a0",
-			color: "#fff",
-			border: "none",
-			borderRadius: "4px",
-			fontSize: "1rem",
-			fontWeight: "bold",
-			cursor: isSubmitting.value ? "not-allowed" : "pointer",
-			transition: "background-color 0.2s"
-		}}
-        >
-          ${isSubmitting.value ? "Submitting..." : "Sign Guestbook"}
-        </button>
-      </form>
-    `;
+				padding: "0.75rem 2rem",
+				backgroundColor: isSubmitting.value ? "#ccc" : "#4ae2a0",
+				color: "#fff",
+				border: "none",
+				borderRadius: "4px",
+				fontSize: "1rem",
+				fontWeight: "bold",
+				cursor: isSubmitting.value ? "not-allowed" : "pointer",
+				transition: "background-color 0.2s"
+			}}
+          >
+            ${isSubmitting.value ? "Submitting..." : "Sign Guestbook"}
+          </button>
+        </form>
+      `;
+		};
 		const update = () => {
 			render(Component(), container);
 		};
@@ -292,6 +326,7 @@ var GuestbookForm = class extends HTMLElement {
 		message.subscribe(update);
 		color.subscribe(update);
 		isSubmitting.subscribe(update);
+		isVisible.subscribe(update);
 		update();
 	}
 };
@@ -312,52 +347,64 @@ var GuestbookList = class extends HTMLElement {
 		shadow.appendChild(container);
 		const Component = () => {
 			if (isLoading.value) return html`<div>Loading entries...</div>`;
-			if (entries.value.length === 0) return html`
-          <div style=${{
-				padding: "2rem",
-				textAlign: "center",
-				color: "#888",
-				fontFamily: "system-ui, sans-serif"
-			}}>
-            No entries yet. Be the first to sign!
-          </div>
-        `;
 			return html`
-        <div style=${{ fontFamily: "system-ui, sans-serif" }}>
+        <div style=${{
+				fontFamily: "system-ui, sans-serif",
+				position: "relative"
+			}}>
           <h2 style=${{
 				margin: "0 0 1rem 0",
 				color: "#333"
 			}}>Guestbook Entries</h2>
-          <div>
-            ${entries.value.map((entry) => html`
-              <div key=${entry.id} style=${{
+          
+          ${entries.value.length === 0 ? html`
+            <div style=${{
+				padding: "2rem",
+				textAlign: "center",
+				color: "#888"
+			}}>
+              No entries yet. Be the first to sign!
+            </div>
+          ` : html`
+            <div>
+              ${entries.value.map((entry) => html`
+                <div key=${entry.id} style=${{
 				padding: "1rem",
 				marginBottom: "1rem",
 				border: `3px solid ${entry.color || "#4a90e2"}`,
 				borderRadius: "8px",
 				backgroundColor: "#fff"
 			}}>
-                <div style=${{
+                  <div style=${{
 				display: "flex",
 				justifyContent: "space-between",
 				marginBottom: "0.5rem"
 			}}>
-                  <strong style=${{ color: entry.color || "#4a90e2" }}>${entry.name}</strong>
-                  <span style=${{
+                    <strong style=${{ color: entry.color || "#4a90e2" }}>${entry.name}</strong>
+                    <span style=${{
 				color: "#888",
 				fontSize: "0.9rem"
 			}}>
-                    ${new Date(entry.timestamp).toLocaleString()}
-                  </span>
-                </div>
-                <div style=${{
+                      ${new Date(entry.timestamp).toLocaleString()}
+                    </span>
+                  </div>
+                  <div style=${{
 				color: "#555",
 				lineHeight: "1.5"
 			}}>
-                  ${entry.message}
+                    ${entry.message}
+                  </div>
                 </div>
-              </div>
-            `)}
+              `)}
+            </div>
+          `}
+
+          <div style=${{
+				position: "absolute",
+				bottom: "1rem",
+				right: "1rem"
+			}}>
+            <slot name="footer-action"></slot>
           </div>
         </div>
       `;

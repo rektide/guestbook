@@ -31,46 +31,52 @@ class GuestbookList extends HTMLElement {
         return html`<div>Loading entries...</div>`;
       }
 
-      if (entries.value.length === 0) {
-        return html`
-          <div style=${{ 
-            padding: '2rem',
-            textAlign: 'center',
-            color: '#888',
-            fontFamily: 'system-ui, sans-serif'
-          }}>
-            No entries yet. Be the first to sign!
-          </div>
-        `;
-      }
-
       return html`
-        <div style=${{ fontFamily: 'system-ui, sans-serif' }}>
+        <div style=${{ fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
           <h2 style=${{ margin: '0 0 1rem 0', color: '#333' }}>Guestbook Entries</h2>
-          <div>
-            ${entries.value.map(entry => html`
-              <div key=${entry.id} style=${{ 
-                padding: '1rem',
-                marginBottom: '1rem',
-                border: `3px solid ${entry.color || '#4a90e2'}`,
-                borderRadius: '8px',
-                backgroundColor: '#fff'
-              }}>
-                <div style=${{ 
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  marginBottom: '0.5rem'
+          
+          ${entries.value.length === 0 ? html`
+            <div style=${{ 
+              padding: '2rem',
+              textAlign: 'center',
+              color: '#888'
+            }}>
+              No entries yet. Be the first to sign!
+            </div>
+          ` : html`
+            <div>
+              ${entries.value.map(entry => html`
+                <div key=${entry.id} style=${{ 
+                  padding: '1rem',
+                  marginBottom: '1rem',
+                  border: `3px solid ${entry.color || '#4a90e2'}`,
+                  borderRadius: '8px',
+                  backgroundColor: '#fff'
                 }}>
-                  <strong style=${{ color: entry.color || '#4a90e2' }}>${entry.name}</strong>
-                  <span style=${{ color: '#888', fontSize: '0.9rem' }}>
-                    ${new Date(entry.timestamp).toLocaleString()}
-                  </span>
+                  <div style=${{ 
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    marginBottom: '0.5rem'
+                  }}>
+                    <strong style=${{ color: entry.color || '#4a90e2' }}>${entry.name}</strong>
+                    <span style=${{ color: '#888', fontSize: '0.9rem' }}>
+                      ${new Date(entry.timestamp).toLocaleString()}
+                    </span>
+                  </div>
+                  <div style=${{ color: '#555', lineHeight: '1.5' }}>
+                    ${entry.message}
+                  </div>
                 </div>
-                <div style=${{ color: '#555', lineHeight: '1.5' }}>
-                  ${entry.message}
-                </div>
-              </div>
-            `)}
+              `)}
+            </div>
+          `}
+
+          <div style=${{ 
+            position: 'absolute',
+            bottom: '1rem',
+            right: '1rem'
+          }}>
+            <slot name="footer-action"></slot>
           </div>
         </div>
       `;
