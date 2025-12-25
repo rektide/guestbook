@@ -1,0 +1,63 @@
+import { signal } from '@preact/signals';
+import { render } from 'preact';
+import { html } from 'htm/preact';
+
+const visitorCount = signal(0);
+
+class VisitorCounter extends HTMLElement {
+  connectedCallback() {
+    this.fetchCount();
+    this.incrementCount();
+    
+    const shadow = this.attachShadow({ mode: 'open' });
+    const container = document.createElement('div');
+    shadow.appendChild(container);
+
+    const Component = () => html`
+      <div style=${{ 
+        padding: '1rem',
+        border: '2px solid #4a90e2',
+        borderRadius: '8px',
+        textAlign: 'center',
+        backgroundColor: '#f0f8ff',
+        fontFamily: 'system-ui, sans-serif'
+      }}>
+        <h3 style=${{ margin: '0 0 0.5rem 0', color: '#333' }}>Total Visitors</h3>
+        <div style=${{ fontSize: '2rem', fontWeight: 'bold', color: '#4a90e2' }}>
+          ${visitorCount.value.toLocaleString()}
+        </div>
+      </div>
+    `;
+
+    const update = () => {
+      render(Component(), container);
+    };
+
+    visitorCount.subscribe(update);
+    update();
+  }
+
+  async fetchCount() {
+    try {
+      const response = await fetch('/api/visitor-count');
+      const data = await response.json();
+      visitorCount.value = data.count;
+    } catch (err) {
+      console.error('Failed to fetch visitor count:', err);
+    }
+  }
+
+  async incrementCount() {
+    try {
+      const response = await fetch('/api/visitor-count', {
+        method: 'POST'
+      });
+      const data = await response.json();
+      visitorCount.value = data.count;
+    } catch (err) {
+      console.error('Failed to increment visitor count:', err);
+    }
+  }
+}
+
+customElements.define('visitor-counter', VisitorCounter);

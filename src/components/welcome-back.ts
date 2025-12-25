@@ -1,0 +1,78 @@
+import { signal } from '@preact/signals';
+import { render } from 'preact';
+import { html } from 'htm/preact';
+
+const visitCount = signal(0);
+const isLoading = signal(true);
+
+class WelcomeBack extends HTMLElement {
+  connectedCallback() {
+    const userId = this.getUserId();
+    this.trackVisit(userId);
+    
+    const shadow = this.attachShadow({ mode: 'open' });
+    const container = document.createElement('div');
+    shadow.appendChild(container);
+
+    const Component = () => {
+      if (isLoading.value) {
+        return html`<div>Loading...</div>`;
+      }
+
+      const message = visitCount.value === 1
+        ? 'Welcome to our guestbook! 👋'
+        : `Welcome back! This is visit #${visitCount.value} 🎉`;
+
+      return html`
+        <div style=${{ 
+          padding: '1rem',
+          border: '2px solid #e27a4a',
+          borderRadius: '8px',
+          textAlign: 'center',
+          backgroundColor: '#fff8f0',
+          fontFamily: 'system-ui, sans-serif',
+          marginBottom: '1rem'
+        }}>
+          <div style=${{ fontSize: '1.2rem', fontWeight: 'bold', color: '#e27a4a' }}>
+            ${message}
+          </div>
+        </div>
+      `;
+    };
+
+    const update = () => {
+      render(Component(), container);
+    };
+
+    visitCount.subscribe(update);
+    isLoading.subscribe(update);
+    update();
+  }
+
+  getUserId(): string {
+    let userId = localStorage.getItem('guestbook_user_id');
+    if (!userId) {
+      userId = 'user_' + Math.random().toString(36).substring(2, 15);
+      localStorage.setItem('guestbook_user_id', userId);
+    }
+    return userId;
+  }
+
+  async trackVisit(userId: string) {
+    try {
+      const response = await fetch('/api/user-visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId })
+      });
+      const data = await response.json();
+      visitCount.value = data.count;
+    } catch (err) {
+      console.error('Failed to track visit:', err);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+}
+
+customElements.define('welcome-back', WelcomeBack);
