@@ -33,17 +33,30 @@
       margin: 0 auto;
     }
 
-    h1 {
-      color: white;
+    .page-header {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
       text-align: center;
       margin-bottom: 2rem;
-      font-size: 2.5rem;
-      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
     }
 
-    .stats {
+    .page-header h1 {
+      color: #333;
+      margin: 0 0 0.5rem 0;
+      font-size: 2.5rem;
+    }
+
+    .page-header p {
+      color: #666;
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .stats-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 1rem;
       margin-bottom: 2rem;
     }
@@ -58,19 +71,26 @@
 </head>
 <body>
   <div class="container">
-    <h1>📖 Guestbook</h1>
+    <header class="page-header">
+      <h1>📖 Welcome to nan-falcon's Guestbook</h1>
+      <p>Leave your mark and share your thoughts!</p>
+    </header>
     
-    <div class="stats">
-      <welcome-back></welcome-back>
-      <visitor-counter></visitor-counter>
-    </div>
-
-    <div class="card">
-      <guestbook-form></guestbook-form>
+    <div class="stats-grid">
+      <div class="card">
+        <visitor-counter></visitor-counter>
+      </div>
+      <div class="card">
+        <welcome-back></welcome-back>
+      </div>
     </div>
 
     <div class="card" style="margin-top: 2rem; padding: 1.5rem;">
       <guestbook-list></guestbook-list>
+    </div>
+
+    <div class="card" style="margin-top: 2rem;">
+      <guestbook-form></guestbook-form>
     </div>
   </div>
 
