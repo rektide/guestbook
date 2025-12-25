@@ -1,0 +1,10 @@
+[0;32mintegrity="sha384-fIYtQvf+oUuzg3f2dZL2qrorN75GrBDwJIqf7f9li7nadwKZEnF/TcyeGr/r0XMw"[0m
+
+[0;32mintegrity="sha384-/pFbBxO2jKQVyiPGNHNeHzL8Q4alRjcIErmT6JlDV+yLFBlNWgBelAz7anPGMNc+"[0m
+
+[0;32mintegrity="sha384-ud9ODwDAxoTnCF9Yc2F6JSGY+ife65fqVAY/dddvnAu2YkdIUlVxCqEnyQUNNdf5"[0m
+
+[0;32mintegrity="sha384-QbGW7uoKCx5xsgm3aPynxtfLV9lf9WPjRnJT7gLxp7pAPBcZfXF8NNuM1j+UsqKt"[0m
+
+Example: <link rel="modulepreload" href="..." [0;32mintegrity="sha384-..."[0m crossorigin="anonymous">
+Generated on: Thu Dec 25 08:22:29 UTC 2025

@@ -1,0 +1,98 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                    SRI HASH QUICK REFERENCE                          ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+┌─ BASH SCRIPT ────────────────────────────────────────────────────────┐
+│                                                                      │
+│  $ ./get-sri-hashes.sh                                               │
+│                                                                      │
+│  → Displays hashes for manual copying                                │
+│  → Simple and fast                                                   │
+│  → No dependencies except curl/openssl                               │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌─ NODE.JS SCRIPT ─────────────────────────────────────────────────────┐
+│                                                                      │
+│  $ node get-sri-hashes.cjs           # Display only                 │
+│  $ node get-sri-hashes.cjs --update  # Update HTML files            │
+│                                                                      │
+│  → Automatic HTML updating                                           │
+│  → Color-coded output                                                │
+│  → Better error handling                                             │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌─ NPM SCRIPTS ────────────────────────────────────────────────────────┐
+│                                                                      │
+│  Add to package.json:                                                │
+│                                                                      │
+│  "scripts": {                                                        │
+│    "sri": "node get-sri-hashes.cjs",                                │
+│    "sri:update": "node get-sri-hashes.cjs --update",                │
+│    "build:prod": "npm run build && npm run sri:update"              │
+│  }                                                                   │
+│                                                                      │
+│  Then use:                                                           │
+│    $ npm run sri          # Check hashes                             │
+│    $ npm run sri:update   # Update HTML                              │
+│    $ npm run build:prod   # Build + update                           │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌─ HTML EXAMPLE ───────────────────────────────────────────────────────┐
+│                                                                      │
+│  <script type="module"                                               │
+│          src="/dist/client.js"                                       │
+│          integrity="sha384-ABC123..."                                │
+│          crossorigin="anonymous"></script>                           │
+│                                                                      │
+│  <link rel="modulepreload"                                           │
+│        href="https://esm.sh/preact@10.24.3"                          │
+│        integrity="sha384-XYZ789..."                                  │
+│        crossorigin="anonymous">                                      │
+│                                                                      │
+│  ⚠️  Don't forget crossorigin="anonymous" for external resources!   │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌─ WHEN TO UPDATE ─────────────────────────────────────────────────────┐
+│                                                                      │
+│  ✓ After building/rebuilding your project                           │
+│  ✓ After updating dependencies                                      │
+│  ✓ Before deploying to production                                   │
+│  ✓ When you see "integrity check failed" errors                     │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌─ CURRENT HASHES ─────────────────────────────────────────────────────┐
+│                                                                      │
+│  dist/client.js                                                      │
+│  sha384-fIYtQvf+oUuzg3f2dZL2qrorN75GrBDwJIqf7f9li7nadwKZEnF...     │
+│                                                                      │
+│  esm.sh/preact@10.24.3                                               │
+│  sha384-/pFbBxO2jKQVyiPGNHNeHzL8Q4alRjcIErmT6JlDV+yLFBlNWgB...     │
+│                                                                      │
+│  esm.sh/@preact/signals@1.3.2                                        │
+│  sha384-ud9ODwDAxoTnCF9Yc2F6JSGY+ife65fqVAY/dddvnAu2YkdIUlV...     │
+│                                                                      │
+│  esm.sh/htm@3.1.1/preact                                             │
+│  sha384-QbGW7uoKCx5xsgm3aPynxtfLV9lf9WPjRnJT7gLxp7pAPBcZfXF...     │
+│                                                                      │
+│  (Run scripts to get full current hashes)                            │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌─ TROUBLESHOOTING ────────────────────────────────────────────────────┐
+│                                                                      │
+│  Problem: Integrity check failed in browser                          │
+│  Solution: npm run sri:update                                        │
+│                                                                      │
+│  Problem: File not found error                                       │
+│  Solution: npm run build first                                       │
+│                                                                      │
+│  Problem: Can't fetch external resource                              │
+│  Solution: Check internet connection, try again                      │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+

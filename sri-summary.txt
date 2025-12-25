@@ -1,0 +1,90 @@
+================================================================================
+                      SRI HASH GENERATOR SCRIPTS
+================================================================================
+
+Created 3 files for managing Subresource Integrity (SRI) hashes:
+
+1. get-sri-hashes.sh (Bash)
+   - Simple bash script
+   - Displays hashes for manual use
+   - Usage: ./get-sri-hashes.sh
+
+2. get-sri-hashes.cjs (Node.js)
+   - Advanced Node.js script
+   - Can automatically update HTML files
+   - Usage: 
+     node get-sri-hashes.cjs          (display only)
+     node get-sri-hashes.cjs --update (update HTML)
+
+3. Documentation
+   - SRI-README.md (comprehensive guide)
+   - sri-quick-reference.txt (cheat sheet)
+
+================================================================================
+                           QUICK START
+================================================================================
+
+Display current hashes:
+  $ node get-sri-hashes.cjs
+
+Update HTML with new hashes:
+  $ node get-sri-hashes.cjs --update
+
+Add to package.json scripts:
+  "sri": "node get-sri-hashes.cjs",
+  "sri:update": "node get-sri-hashes.cjs --update"
+
+Then use:
+  $ npm run sri
+  $ npm run sri:update
+
+================================================================================
+                        WHAT ARE SRI HASHES?
+================================================================================
+
+Subresource Integrity (SRI) hashes are cryptographic checksums that:
+  ✓ Verify external resources haven't been tampered with
+  ✓ Protect against compromised CDNs
+  ✓ Ensure you're loading exactly what you expect
+  ✓ Add an extra layer of security to your web application
+
+Example in HTML:
+  <script src="https://cdn.example.com/lib.js" 
+          integrity="sha384-abc123..."
+          crossorigin="anonymous"></script>
+
+================================================================================
+                         CURRENT RESOURCES
+================================================================================
+
+Configured to handle:
+
+Local:
+  - dist/client.js
+
+External:
+  - https://esm.sh/preact@10.24.3
+  - https://esm.sh/@preact/signals@1.3.2
+  - https://esm.sh/htm@3.1.1/preact?deps=preact@10.24.3
+
+To add more resources, edit the configuration section in the scripts.
+
+================================================================================
+                           WHEN TO UPDATE
+================================================================================
+
+Update SRI hashes after:
+  ✓ Building or rebuilding your project (dist/client.js changes)
+  ✓ Updating dependencies (version changes)
+  ✓ Before deploying to production
+  ✓ When seeing "integrity check failed" errors in browser console
+
+Recommended workflow:
+  npm run build && npm run sri:update
+
+================================================================================
+
+For more information, see SRI-README.md
+For quick reference, see sri-quick-reference.txt
+
+================================================================================
