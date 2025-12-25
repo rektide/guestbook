@@ -18,6 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const http = require('http');
+const { DatabaseSync } = require('node:sqlite');
 
 const colors = {
   reset: '\x1b[0m',
@@ -26,6 +27,66 @@ const colors = {
   yellow: '\x1b[33m',
   red: '\x1b[31m',
 };
+
+// Initialize SQLite database
+const dbPath = path.join(process.cwd(), 'sri-hashes.db');
+const db = new DatabaseSync(dbPath);
+
+// Create tables
+db.exec(`
+  CREATE TABLE IF NOT EXISTS resource_hashes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    resource_type TEXT NOT NULL,
+    resource_path TEXT NOT NULL UNIQUE,
+    hash TEXT NOT NULL,
+    algorithm TEXT NOT NULL DEFAULT 'sha384',
+    updated_at INTEGER NOT NULL
+  )
+`);
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS html_hashes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    html_path TEXT NOT NULL UNIQUE,
+    content_hash TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  )
+`);
+
+// Helper functions for database
+function saveResourceHash(type, resourcePath, hash, algorithm = 'sha384') {
+  const stmt = db.prepare(`
+    INSERT INTO resource_hashes (resource_type, resource_path, hash, algorithm, updated_at)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(resource_path) DO UPDATE SET
+      hash = excluded.hash,
+      algorithm = excluded.algorithm,
+      updated_at = excluded.updated_at
+  `);
+  stmt.run(type, resourcePath, hash, algorithm, Date.now());
+}
+
+function getResourceHash(resourcePath) {
+  const stmt = db.prepare('SELECT hash, algorithm FROM resource_hashes WHERE resource_path = ?');
+  return stmt.get(resourcePath);
+}
+
+function saveHtmlHash(htmlPath, contentHash) {
+  const stmt = db.prepare(`
+    INSERT INTO html_hashes (html_path, content_hash, updated_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(html_path) DO UPDATE SET
+      content_hash = excluded.content_hash,
+      updated_at = excluded.updated_at
+  `);
+  stmt.run(htmlPath, contentHash, Date.now());
+}
+
+function getHtmlHash(htmlPath) {
+  const stmt = db.prepare('SELECT content_hash FROM html_hashes WHERE html_path = ?');
+  const result = stmt.get(htmlPath);
+  return result ? result.content_hash : null;
+}
 
 // Configuration
 const config = {
@@ -97,6 +158,9 @@ async function getExternalHash(resource) {
     
     console.log(`${colors.green}Hash:${colors.reset} ${hash}\n`);
     
+    // Save to database
+    saveResourceHash('external', resource.url, hash, config.hashAlgorithm);
+    
     return {
       ...resource,
       hash,
@@ -132,6 +196,9 @@ function getLocalHash(resource) {
     
     console.log(`${colors.green}Hash:${colors.reset} ${hash}\n`);
     
+    // Save to database
+    saveResourceHash('local', resource.path, hash, config.hashAlgorithm);
+    
     return {
       ...resource,
       hash,
@@ -160,6 +227,7 @@ function updateHtmlFiles(localHashes, externalHashes) {
     }
     
     let content = fs.readFileSync(filepath, 'utf8');
+    const originalContent = content;
     let modified = false;
     
     // Update local file hashes
@@ -202,21 +270,78 @@ function updateHtmlFiles(localHashes, externalHashes) {
     
     if (modified) {
       fs.writeFileSync(filepath, content, 'utf8');
-      console.log(`${colors.green}✓${colors.reset} Updated ${htmlFile}\n`);
+      
+      // Calculate and save HTML file hash
+      const htmlHash = generateSriHash(Buffer.from(content), config.hashAlgorithm);
+      saveHtmlHash(htmlFile, htmlHash);
+      
+      console.log(`${colors.green}✓${colors.reset} Updated ${htmlFile}`);
+      console.log(`${colors.green}  HTML hash:${colors.reset} ${htmlHash}\n`);
       updated++;
     } else {
-      console.log(`${colors.yellow}○${colors.reset} No changes needed for ${htmlFile}\n`);
+      // Still save the HTML hash even if no changes
+      const htmlHash = generateSriHash(Buffer.from(content), config.hashAlgorithm);
+      const prevHash = getHtmlHash(htmlFile);
+      
+      if (prevHash !== htmlHash) {
+        saveHtmlHash(htmlFile, htmlHash);
+        console.log(`${colors.blue}○${colors.reset} No resource changes for ${htmlFile}`);
+        console.log(`${colors.blue}  HTML hash updated:${colors.reset} ${htmlHash}\n`);
+      } else {
+        console.log(`${colors.yellow}○${colors.reset} No changes for ${htmlFile}\n`);
+      }
     }
   }
   
   return updated;
 }
 
+// Display stored hashes from database
+function displayStoredHashes() {
+  console.log(`\n${colors.blue}=== Stored Hashes (from database) ===${colors.reset}\n`);
+  
+  const resources = db.prepare('SELECT * FROM resource_hashes ORDER BY resource_type, resource_path').all();
+  const htmlFiles = db.prepare('SELECT * FROM html_hashes ORDER BY html_path').all();
+  
+  if (resources.length > 0) {
+    console.log(`${colors.yellow}Resources:${colors.reset}`);
+    for (const res of resources) {
+      const timestamp = new Date(res.updated_at).toLocaleString();
+      console.log(`  [${res.resource_type}] ${res.resource_path}`);
+      console.log(`    Hash: ${res.algorithm}-${res.hash.substring(res.algorithm.length + 1)}`);
+      console.log(`    Updated: ${timestamp}`);
+    }
+    console.log();
+  }
+  
+  if (htmlFiles.length > 0) {
+    console.log(`${colors.yellow}HTML Files:${colors.reset}`);
+    for (const html of htmlFiles) {
+      const timestamp = new Date(html.updated_at).toLocaleString();
+      console.log(`  ${html.html_path}`);
+      console.log(`    Content hash: ${html.content_hash}`);
+      console.log(`    Updated: ${timestamp}`);
+    }
+    console.log();
+  }
+  
+  if (resources.length === 0 && htmlFiles.length === 0) {
+    console.log(`${colors.yellow}No hashes stored yet. Run with --update to generate.${colors.reset}\n`);
+  }
+}
+
 // Main function
 async function main() {
   const shouldUpdate = process.argv.includes('--update') || process.argv.includes('-u');
+  const shouldShowStored = process.argv.includes('--stored') || process.argv.includes('-s');
   
   console.log(`${colors.blue}=== SRI Hash Generator ===${colors.reset}\n`);
+  
+  // Show stored hashes if requested
+  if (shouldShowStored) {
+    displayStoredHashes();
+    return;
+  }
   
   // Process local resources
   console.log(`${colors.blue}=== Local Resources ===${colors.reset}\n`);
@@ -246,8 +371,13 @@ async function main() {
     const updated = updateHtmlFiles(localHashes, externalHashes);
     console.log(`${colors.green}✓${colors.reset} Updated ${updated} file(s)`);
   } else {
-    console.log(`\n${colors.yellow}Tip:${colors.reset} Run with --update flag to automatically update HTML files`);
+    console.log(`\n${colors.yellow}Tips:${colors.reset}`);
+    console.log(`  --update    Update HTML files automatically`);
+    console.log(`  --stored    Show all stored hashes from database`);
   }
+  
+  // Always show database location
+  console.log(`\n${colors.blue}Database:${colors.reset} ${dbPath}`);
 }
 
 // Run

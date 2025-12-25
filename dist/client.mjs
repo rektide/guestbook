@@ -380,8 +380,10 @@ var GuestbookForm = class extends HTMLElement {
         </div>
       `;
 		};
+		const wrapper = document.createElement("div");
+		this.appendChild(wrapper);
 		const update = () => {
-			render(Component(), this);
+			render(Component(), wrapper);
 		};
 		name.subscribe(update);
 		message.subscribe(update);
