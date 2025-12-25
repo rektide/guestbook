@@ -5,10 +5,10 @@
   "main": "index.js",
   "scripts": {
     "dev": "node --experimental-strip-types server.ts",
-    "build": "tsdown src/client.ts --format esm -o dist/client && test -f dist/client.mjs && ln -sf client.mjs dist/client.js || true",
+    "build:ts": "tsdown src/client.ts --format esm -o dist/client && test -f dist/client.mjs && ln -sf client.mjs dist/client.js || true",
     "sri": "node get-sri-hashes.cjs",
     "sri:update": "node get-sri-hashes.cjs --update",
-    "build:full": "npm run build && npm run sri:update",
+    "build": "npm run build:ts && npm run sri:update",
     "start": "node server.js"
   },
   "keywords": [],
