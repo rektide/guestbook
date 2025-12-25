@@ -9,10 +9,6 @@ class WelcomeBack extends HTMLElement {
   connectedCallback() {
     const userId = this.getUserId();
     this.trackVisit(userId);
-    
-    const shadow = this.attachShadow({ mode: 'open' });
-    const container = document.createElement('div');
-    shadow.appendChild(container);
 
     const Component = () => {
       if (isLoading.value) {
@@ -41,7 +37,7 @@ class WelcomeBack extends HTMLElement {
     };
 
     const update = () => {
-      render(Component(), container);
+      render(Component(), this);
     };
 
     visitCount.subscribe(update);

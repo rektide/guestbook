@@ -10,49 +10,48 @@ const isExpanded = signal(false);
 
 class GuestbookForm extends HTMLElement {
   connectedCallback() {
-    const shadow = this.attachShadow({ mode: 'open' });
-    const container = document.createElement('div');
-    shadow.appendChild(container);
-
-    // Add animation styles
-    const style = document.createElement('style');
-    style.textContent = `
-      @keyframes expandForm {
-        from {
-          max-height: 60px;
-          opacity: 0.8;
+    // Add animation styles to document head (only once)
+    if (!document.getElementById('guestbook-form-styles')) {
+      const style = document.createElement('style');
+      style.id = 'guestbook-form-styles';
+      style.textContent = `
+        @keyframes expandForm {
+          from {
+            max-height: 60px;
+            opacity: 0.8;
+          }
+          to {
+            max-height: 600px;
+            opacity: 1;
+          }
         }
-        to {
-          max-height: 600px;
-          opacity: 1;
+        
+        @keyframes collapseForm {
+          from {
+            max-height: 600px;
+            opacity: 1;
+          }
+          to {
+            max-height: 60px;
+            opacity: 0.8;
+          }
         }
-      }
-      
-      @keyframes collapseForm {
-        from {
-          max-height: 600px;
-          opacity: 1;
+        
+        .form-wrapper {
+          overflow: hidden;
+          transition: all 0.3s ease-out;
         }
-        to {
-          max-height: 60px;
-          opacity: 0.8;
+        
+        .form-wrapper.expanded {
+          animation: expandForm 0.3s ease-out forwards;
         }
-      }
-      
-      .form-wrapper {
-        overflow: hidden;
-        transition: all 0.3s ease-out;
-      }
-      
-      .form-wrapper.expanded {
-        animation: expandForm 0.3s ease-out forwards;
-      }
-      
-      .form-wrapper.collapsed {
-        animation: collapseForm 0.3s ease-out forwards;
-      }
-    `;
-    shadow.appendChild(style);
+        
+        .form-wrapper.collapsed {
+          animation: collapseForm 0.3s ease-out forwards;
+        }
+      `;
+      document.head.appendChild(style);
+    }
 
     const handleSubmit = async (e: Event) => {
       e.preventDefault();
@@ -252,7 +251,7 @@ class GuestbookForm extends HTMLElement {
     };
 
     const update = () => {
-      render(Component(), container);
+      render(Component(), this);
     };
 
     name.subscribe(update);

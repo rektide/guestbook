@@ -8,10 +8,6 @@ class VisitorCounter extends HTMLElement {
   connectedCallback() {
     this.fetchCount();
     this.incrementCount();
-    
-    const shadow = this.attachShadow({ mode: 'open' });
-    const container = document.createElement('div');
-    shadow.appendChild(container);
 
     const Component = () => html`
       <div style=${{ 
@@ -30,7 +26,7 @@ class VisitorCounter extends HTMLElement {
     `;
 
     const update = () => {
-      render(Component(), container);
+      render(Component(), this);
     };
 
     visitorCount.subscribe(update);

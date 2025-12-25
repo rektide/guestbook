@@ -14,6 +14,8 @@ const entries = signal<Entry[]>([]);
 const isLoading = signal(true);
 
 class GuestbookList extends HTMLElement {
+  private formSlot: HTMLElement | null = null;
+
   connectedCallback() {
     this.fetchEntries();
     
@@ -22,17 +24,8 @@ class GuestbookList extends HTMLElement {
       this.fetchEntries();
     });
     
-    const shadow = this.attachShadow({ mode: 'open' });
-    const container = document.createElement('div');
-    const slotContainer = document.createElement('div');
-    
-    shadow.appendChild(container);
-    shadow.appendChild(slotContainer);
-    
-    // Create slot element
-    const slot = document.createElement('slot');
-    slot.setAttribute('name', 'form-slot');
-    slotContainer.appendChild(slot);
+    // Save reference to any child elements (like the form)
+    this.formSlot = this.querySelector('[slot="form-slot"]');
 
     const Component = () => {
       if (isLoading.value) {
@@ -83,7 +76,16 @@ class GuestbookList extends HTMLElement {
     };
 
     const update = () => {
+      // Clear and re-render
+      this.innerHTML = '';
+      const container = document.createElement('div');
+      this.appendChild(container);
       render(Component(), container);
+      
+      // Re-append the form slot if it exists
+      if (this.formSlot) {
+        this.appendChild(this.formSlot);
+      }
     };
 
     entries.subscribe(update);
