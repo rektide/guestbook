@@ -54,13 +54,21 @@ app.route('/api/guestbook', guestbook);
 
 // Serve static files
 app.use('/dist/*', serveStatic({ root: './' }));
+app.use('/public/*', serveStatic({ root: './' }));
 
-// Render index page with SRI hashes
-app.get('/', (c) => {
-  const sri = getAllSriHashes();
-  const html = eta.render('index.html.eta', { sri });
-  return c.html(html);
-});
+// Serve service worker with proper headers
+app.get('/service-worker.js', serveStatic({ 
+  root: './public',
+  onNotFound: (path, c) => {
+    console.log('Service worker not found:', path);
+  }
+}));
+
+// Serve index.html from public directory
+app.get('/', serveStatic({ 
+  root: './public', 
+  path: 'index.html'
+}));
 
 serve({
   fetch: app.fetch,
