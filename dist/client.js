@@ -179,7 +179,8 @@ var GuestbookForm = class extends HTMLElement {
 				border: "2px solid #4ae2a0",
 				borderRadius: "8px",
 				backgroundColor: "#f0fff8",
-				fontFamily: "system-ui, sans-serif"
+				fontFamily: "system-ui, sans-serif",
+				position: "relative"
 			}}>
           <div style=${{
 				display: "flex",
@@ -262,47 +263,14 @@ var GuestbookForm = class extends HTMLElement {
           </div>
 
           <div style=${{
-				marginBottom: "1rem",
 				display: "flex",
-				alignItems: "center",
-				gap: "0.75rem"
+				justifyContent: "space-between",
+				alignItems: "flex-end"
 			}}>
-            <label style=${{
-				fontWeight: "bold",
-				color: "#555"
-			}}>
-              Pick a Color:
-            </label>
-            <input
-              type="color"
-              value=${color.value}
-              onInput=${(e) => color.value = e.target.value}
+            <button
+              type="submit"
               disabled=${isSubmitting.value}
               style=${{
-				width: "60px",
-				height: "40px",
-				border: "2px solid #ccc",
-				borderRadius: "4px",
-				cursor: isSubmitting.value ? "not-allowed" : "pointer"
-			}}
-            />
-            <span style=${{
-				padding: "0.5rem 1rem",
-				backgroundColor: color.value,
-				color: "#fff",
-				borderRadius: "4px",
-				fontSize: "0.9rem",
-				fontWeight: "bold",
-				textShadow: "1px 1px 2px rgba(0,0,0,0.3)"
-			}}>
-              ${color.value}
-            </span>
-          </div>
-
-          <button
-            type="submit"
-            disabled=${isSubmitting.value}
-            style=${{
 				padding: "0.75rem 2rem",
 				backgroundColor: isSubmitting.value ? "#ccc" : "#4ae2a0",
 				color: "#fff",
@@ -313,9 +281,48 @@ var GuestbookForm = class extends HTMLElement {
 				cursor: isSubmitting.value ? "not-allowed" : "pointer",
 				transition: "background-color 0.2s"
 			}}
-          >
-            ${isSubmitting.value ? "Submitting..." : "Sign Guestbook"}
-          </button>
+            >
+              ${isSubmitting.value ? "Submitting..." : "Sign Guestbook"}
+            </button>
+
+            <div style=${{
+				display: "flex",
+				alignItems: "center",
+				gap: "0.75rem"
+			}}>
+              <label style=${{
+				fontWeight: "bold",
+				color: "#555",
+				fontSize: "0.9rem"
+			}}>
+                Color:
+              </label>
+              <input
+                type="color"
+                value=${color.value}
+                onInput=${(e) => color.value = e.target.value}
+                disabled=${isSubmitting.value}
+                style=${{
+				width: "50px",
+				height: "35px",
+				border: "2px solid #ccc",
+				borderRadius: "4px",
+				cursor: isSubmitting.value ? "not-allowed" : "pointer"
+			}}
+              />
+              <span style=${{
+				padding: "0.4rem 0.8rem",
+				backgroundColor: color.value,
+				color: "#fff",
+				borderRadius: "4px",
+				fontSize: "0.85rem",
+				fontWeight: "bold",
+				textShadow: "1px 1px 2px rgba(0,0,0,0.3)"
+			}}>
+                ${color.value}
+              </span>
+            </div>
+          </div>
         </form>
       `;
 		};
