@@ -2,10 +2,19 @@ import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import * as db from './db.ts';
+import { Eta } from 'eta';
+import { getAllSriHashes } from './sri-utils.ts';
+import { join } from 'node:path';
 
 const app = new Hono();
 
 const PORT = 8000;
+
+// Initialize Eta template engine
+const eta = new Eta({
+  views: join(process.cwd(), 'templates'),
+  cache: process.env.NODE_ENV === 'production'
+});
 
 // API routes for visitor-counter component
 const visitorCounter = new Hono();
@@ -45,7 +54,13 @@ app.route('/api/guestbook', guestbook);
 
 // Serve static files
 app.use('/dist/*', serveStatic({ root: './' }));
-app.get('/', serveStatic({ path: './public/index.html' }));
+
+// Render index page with SRI hashes
+app.get('/', (c) => {
+  const sri = getAllSriHashes();
+  const html = eta.render('index.html.eta', { sri });
+  return c.html(html);
+});
 
 serve({
   fetch: app.fetch,
