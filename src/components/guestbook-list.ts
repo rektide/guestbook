@@ -24,7 +24,15 @@ class GuestbookList extends HTMLElement {
     
     const shadow = this.attachShadow({ mode: 'open' });
     const container = document.createElement('div');
+    const slotContainer = document.createElement('div');
+    
     shadow.appendChild(container);
+    shadow.appendChild(slotContainer);
+    
+    // Create slot element
+    const slot = document.createElement('slot');
+    slot.setAttribute('name', 'form-slot');
+    slotContainer.appendChild(slot);
 
     const Component = () => {
       if (isLoading.value) {
@@ -32,7 +40,7 @@ class GuestbookList extends HTMLElement {
       }
 
       return html`
-        <div style=${{ fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
+        <div style=${{ fontFamily: 'system-ui, sans-serif' }}>
           <h2 style=${{ margin: '0 0 1rem 0', color: '#333' }}>Guestbook Entries</h2>
           
           ${entries.value.length === 0 ? html`
@@ -70,14 +78,6 @@ class GuestbookList extends HTMLElement {
               `)}
             </div>
           `}
-
-          <div style=${{ 
-            position: 'absolute',
-            bottom: '1rem',
-            right: '1rem'
-          }}>
-            <slot name="footer-action"></slot>
-          </div>
         </div>
       `;
     };

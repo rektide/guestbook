@@ -126,15 +126,50 @@ const name = signal("");
 const message = signal("");
 const color = signal("#4a90e2");
 const isSubmitting = signal(false);
-const isVisible = signal(false);
+const isExpanded = signal(false);
 var GuestbookForm = class extends HTMLElement {
 	connectedCallback() {
 		const shadow = this.attachShadow({ mode: "open" });
 		const container = document.createElement("div");
 		shadow.appendChild(container);
-		this.toggle = () => {
-			isVisible.value = !isVisible.value;
-		};
+		const style = document.createElement("style");
+		style.textContent = `
+      @keyframes expandForm {
+        from {
+          max-height: 60px;
+          opacity: 0.8;
+        }
+        to {
+          max-height: 600px;
+          opacity: 1;
+        }
+      }
+      
+      @keyframes collapseForm {
+        from {
+          max-height: 600px;
+          opacity: 1;
+        }
+        to {
+          max-height: 60px;
+          opacity: 0.8;
+        }
+      }
+      
+      .form-wrapper {
+        overflow: hidden;
+        transition: all 0.3s ease-out;
+      }
+      
+      .form-wrapper.expanded {
+        animation: expandForm 0.3s ease-out forwards;
+      }
+      
+      .form-wrapper.collapsed {
+        animation: collapseForm 0.3s ease-out forwards;
+      }
+    `;
+		shadow.appendChild(style);
 		const handleSubmit = async (e) => {
 			e.preventDefault();
 			if (!name.value.trim() || !message.value.trim()) {
@@ -155,7 +190,7 @@ var GuestbookForm = class extends HTMLElement {
 					name.value = "";
 					message.value = "";
 					color.value = "#4a90e2";
-					isVisible.value = false;
+					isExpanded.value = false;
 					window.dispatchEvent(new CustomEvent("guestbook-updated"));
 				}
 			} catch (err) {
@@ -165,37 +200,60 @@ var GuestbookForm = class extends HTMLElement {
 				isSubmitting.value = false;
 			}
 		};
-		const handleCancel = () => {
-			isVisible.value = false;
-			name.value = "";
-			message.value = "";
-			color.value = "#4a90e2";
+		const handleToggle = () => {
+			isExpanded.value = !isExpanded.value;
+			if (!isExpanded.value) {
+				name.value = "";
+				message.value = "";
+				color.value = "#4a90e2";
+			}
 		};
 		const Component = () => {
-			if (!isVisible.value) return html`<div style=${{ display: "none" }}></div>`;
 			return html`
-        <form onSubmit=${handleSubmit} style=${{
+        <div class="form-wrapper ${isExpanded.value ? "expanded" : "collapsed"}" style=${{ marginTop: "1rem" }}>
+          ${!isExpanded.value ? html`
+            <button
+              onClick=${handleToggle}
+              style=${{
+				width: "100%",
+				padding: "1rem",
+				backgroundColor: "#4ae2a0",
+				color: "white",
+				border: "none",
+				borderRadius: "8px",
+				fontSize: "1.2rem",
+				fontWeight: "bold",
+				cursor: "pointer",
+				transition: "all 0.2s",
+				boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+			}}
+              onmouseover="this.style.backgroundColor='#3dd190'"
+              onmouseout="this.style.backgroundColor='#4ae2a0'"
+            >
+              ✏️ Sign the Guestbook
+            </button>
+          ` : html`
+            <form onSubmit=${handleSubmit} style=${{
 				padding: "1.5rem",
 				border: "2px solid #4ae2a0",
 				borderRadius: "8px",
 				backgroundColor: "#f0fff8",
-				fontFamily: "system-ui, sans-serif",
-				position: "relative"
+				fontFamily: "system-ui, sans-serif"
 			}}>
-          <div style=${{
+              <div style=${{
 				display: "flex",
 				justifyContent: "space-between",
 				alignItems: "center",
 				marginBottom: "1rem"
 			}}>
-            <h2 style=${{
+                <h3 style=${{
 				margin: 0,
 				color: "#333"
-			}}>Sign the Guestbook</h2>
-            <button
-              type="button"
-              onClick=${handleCancel}
-              style=${{
+			}}>Sign the Guestbook</h3>
+                <button
+                  type="button"
+                  onClick=${handleToggle}
+                  style=${{
 				padding: "0.5rem 1rem",
 				backgroundColor: "#e0e0e0",
 				border: "none",
@@ -203,27 +261,27 @@ var GuestbookForm = class extends HTMLElement {
 				cursor: "pointer",
 				fontWeight: "bold"
 			}}
-            >
-              Cancel
-            </button>
-          </div>
-          
-          <div style=${{ marginBottom: "1rem" }}>
-            <label style=${{
+                >
+                  Cancel
+                </button>
+              </div>
+              
+              <div style=${{ marginBottom: "1rem" }}>
+                <label style=${{
 				display: "block",
 				marginBottom: "0.5rem",
 				fontWeight: "bold",
 				color: "#555"
 			}}>
-              Your Name:
-            </label>
-            <input
-              type="text"
-              value=${name.value}
-              onInput=${(e) => name.value = e.target.value}
-              placeholder="Enter your name"
-              disabled=${isSubmitting.value}
-              style=${{
+                  Your Name:
+                </label>
+                <input
+                  type="text"
+                  value=${name.value}
+                  onInput=${(e) => name.value = e.target.value}
+                  placeholder="Enter your name"
+                  disabled=${isSubmitting.value}
+                  style=${{
 				width: "100%",
 				padding: "0.5rem",
 				border: "1px solid #ccc",
@@ -231,25 +289,25 @@ var GuestbookForm = class extends HTMLElement {
 				fontSize: "1rem",
 				boxSizing: "border-box"
 			}}
-            />
-          </div>
+                />
+              </div>
 
-          <div style=${{ marginBottom: "1rem" }}>
-            <label style=${{
+              <div style=${{ marginBottom: "1rem" }}>
+                <label style=${{
 				display: "block",
 				marginBottom: "0.5rem",
 				fontWeight: "bold",
 				color: "#555"
 			}}>
-              Your Message:
-            </label>
-            <textarea
-              value=${message.value}
-              onInput=${(e) => message.value = e.target.value}
-              placeholder="Leave a message..."
-              disabled=${isSubmitting.value}
-              rows="4"
-              style=${{
+                  Your Message:
+                </label>
+                <textarea
+                  value=${message.value}
+                  onInput=${(e) => message.value = e.target.value}
+                  placeholder="Leave a message..."
+                  disabled=${isSubmitting.value}
+                  rows="4"
+                  style=${{
 				width: "100%",
 				padding: "0.5rem",
 				border: "1px solid #ccc",
@@ -259,18 +317,18 @@ var GuestbookForm = class extends HTMLElement {
 				boxSizing: "border-box",
 				resize: "vertical"
 			}}
-            />
-          </div>
+                />
+              </div>
 
-          <div style=${{
+              <div style=${{
 				display: "flex",
 				justifyContent: "space-between",
 				alignItems: "flex-end"
 			}}>
-            <button
-              type="submit"
-              disabled=${isSubmitting.value}
-              style=${{
+                <button
+                  type="submit"
+                  disabled=${isSubmitting.value}
+                  style=${{
 				padding: "0.75rem 2rem",
 				backgroundColor: isSubmitting.value ? "#ccc" : "#4ae2a0",
 				color: "#fff",
@@ -281,36 +339,36 @@ var GuestbookForm = class extends HTMLElement {
 				cursor: isSubmitting.value ? "not-allowed" : "pointer",
 				transition: "background-color 0.2s"
 			}}
-            >
-              ${isSubmitting.value ? "Submitting..." : "Sign Guestbook"}
-            </button>
+                >
+                  ${isSubmitting.value ? "Submitting..." : "Sign Guestbook"}
+                </button>
 
-            <div style=${{
+                <div style=${{
 				display: "flex",
 				alignItems: "center",
 				gap: "0.75rem"
 			}}>
-              <label style=${{
+                  <label style=${{
 				fontWeight: "bold",
 				color: "#555",
 				fontSize: "0.9rem"
 			}}>
-                Color:
-              </label>
-              <input
-                type="color"
-                value=${color.value}
-                onInput=${(e) => color.value = e.target.value}
-                disabled=${isSubmitting.value}
-                style=${{
+                    Color:
+                  </label>
+                  <input
+                    type="color"
+                    value=${color.value}
+                    onInput=${(e) => color.value = e.target.value}
+                    disabled=${isSubmitting.value}
+                    style=${{
 				width: "50px",
 				height: "35px",
 				border: "2px solid #ccc",
 				borderRadius: "4px",
 				cursor: isSubmitting.value ? "not-allowed" : "pointer"
 			}}
-              />
-              <span style=${{
+                  />
+                  <span style=${{
 				padding: "0.4rem 0.8rem",
 				backgroundColor: color.value,
 				color: "#fff",
@@ -319,11 +377,13 @@ var GuestbookForm = class extends HTMLElement {
 				fontWeight: "bold",
 				textShadow: "1px 1px 2px rgba(0,0,0,0.3)"
 			}}>
-                ${color.value}
-              </span>
-            </div>
-          </div>
-        </form>
+                    ${color.value}
+                  </span>
+                </div>
+              </div>
+            </form>
+          `}
+        </div>
       `;
 		};
 		const update = () => {
@@ -333,7 +393,7 @@ var GuestbookForm = class extends HTMLElement {
 		message.subscribe(update);
 		color.subscribe(update);
 		isSubmitting.subscribe(update);
-		isVisible.subscribe(update);
+		isExpanded.subscribe(update);
 		update();
 	}
 };
@@ -351,14 +411,16 @@ var GuestbookList = class extends HTMLElement {
 		});
 		const shadow = this.attachShadow({ mode: "open" });
 		const container = document.createElement("div");
+		const slotContainer = document.createElement("div");
 		shadow.appendChild(container);
+		shadow.appendChild(slotContainer);
+		const slot = document.createElement("slot");
+		slot.setAttribute("name", "form-slot");
+		slotContainer.appendChild(slot);
 		const Component = () => {
 			if (isLoading.value) return html`<div>Loading entries...</div>`;
 			return html`
-        <div style=${{
-				fontFamily: "system-ui, sans-serif",
-				position: "relative"
-			}}>
+        <div style=${{ fontFamily: "system-ui, sans-serif" }}>
           <h2 style=${{
 				margin: "0 0 1rem 0",
 				color: "#333"
@@ -405,14 +467,6 @@ var GuestbookList = class extends HTMLElement {
               `)}
             </div>
           `}
-
-          <div style=${{
-				position: "absolute",
-				bottom: "1rem",
-				right: "1rem"
-			}}>
-            <slot name="footer-action"></slot>
-          </div>
         </div>
       `;
 		};
