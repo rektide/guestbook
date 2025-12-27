@@ -89,6 +89,7 @@
   </style>
 </head>
 <body>
+  <offline-indicator></offline-indicator>
   <div class="container" role="main">
     <header class="page-header" role="banner">
       <h1>📖 Welcome to nan-falcon's Guestbook</h1>

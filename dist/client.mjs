@@ -70,17 +70,17 @@ var WelcomeBack = class extends HTMLElement {
 			if (isLoading$1.value) return html`<div>Loading...</div>`;
 			const message$1 = visitCount.value === 1 ? "Welcome to our guestbook! 👋" : `Welcome back! This is visit #${visitCount.value} 🎉`;
 			return html`
-        <div role="status" aria-live="polite" aria-label="Visit counter" style={{ 
-          padding: '1rem',
-          border: '2px solid #ffb000',
-          borderRadius: '8px',
-          textAlign: 'center',
-          backgroundColor: 'rgba(255, 176, 0, 0.05)',
-          fontFamily: '\'Courier New\', monospace',
-          boxShadow: '0 0 10px rgba(255, 176, 0, 0.3)',
-          height: '100%',
-          boxSizing: 'border-box'
-        }}>
+        <div role="status" aria-live="polite" aria-label="Visit counter" style=${{
+				padding: "1rem",
+				border: "2px solid #ffb000",
+				borderRadius: "8px",
+				textAlign: "center",
+				backgroundColor: "rgba(255, 176, 0, 0.05)",
+				fontFamily: "'Courier New', monospace",
+				boxShadow: "0 0 10px rgba(255, 176, 0, 0.3)",
+				height: "100%",
+				boxSizing: "border-box"
+			}}>
           <div style=${{
 				fontSize: "1.2rem",
 				fontWeight: "bold",

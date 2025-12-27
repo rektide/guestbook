@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
-import * as db from './db.ts';
+import * as db from './db.js';
 import { Eta } from 'eta';
-import { getAllSriHashes } from './sri-utils.ts';
+import { getAllSriHashes } from './sri-utils.js';
 import { join } from 'node:path';
 const app = new Hono();
 const PORT = 8000;
@@ -46,6 +46,7 @@ app.route('/api/welcome-back', welcomeBack);
 app.route('/api/guestbook', guestbook);
 // Serve static files
 app.use('/dist/*', serveStatic({ root: './' }));
+app.get('/service-worker.js', serveStatic({ path: './public/service-worker.js' }));
 // Render index page with SRI hashes
 app.get('/', (c) => {
     const sri = getAllSriHashes();
