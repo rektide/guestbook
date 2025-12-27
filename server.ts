@@ -32,7 +32,8 @@ const welcomeBack = new Hono();
 welcomeBack.post('/track', async (c) => {
   const { userId } = await c.req.json();
   const count = db.incrementUserVisit(userId);
-  return c.json({ count });
+  const email = c.req.header('X-ExeDev-Email');
+  return c.json({ count, email: email || null });
 });
 
 // API routes for guestbook component
@@ -43,7 +44,8 @@ guestbook.get('/entries', (c) => {
 });
 guestbook.post('/entries', async (c) => {
   const { name, message, color } = await c.req.json();
-  db.addEntry(name, message, color || '#4a90e2');
+  const email = c.req.header('X-ExeDev-Email');
+  db.addEntry(name, message, color || '#4a90e2', email || undefined);
   return c.json({ success: true }, 201);
 });
 
@@ -64,11 +66,13 @@ app.get('/service-worker.js', serveStatic({
   }
 }));
 
-// Serve index.html from public directory
-app.get('/', serveStatic({ 
-  root: './public', 
-  path: 'index.html'
-}));
+// Render index page with SRI hashes and user email
+app.get('/', (c) => {
+  const sri = getAllSriHashes();
+  const email = c.req.header('X-ExeDev-Email');
+  const html = eta.render('index.html.eta', { sri, email: email || null });
+  return c.html(html);
+});
 
 serve({
   fetch: app.fetch,

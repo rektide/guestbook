@@ -61,14 +61,18 @@ customElements.define("visitor-counter", VisitorCounter);
 //#endregion
 //#region src/components/welcome-back.ts
 const visitCount = signal(0);
+const userEmail = signal(null);
 const isLoading$1 = signal(true);
 var WelcomeBack = class extends HTMLElement {
 	connectedCallback() {
 		const userId = this.getUserId();
+		const emailAttr = this.getAttribute("data-email");
+		if (emailAttr) userEmail.value = emailAttr;
 		this.trackVisit(userId);
 		const Component = () => {
 			if (isLoading$1.value) return html`<div>Loading...</div>`;
-			const message$1 = visitCount.value === 1 ? "Welcome to our guestbook! 👋" : `Welcome back! This is visit #${visitCount.value} 🎉`;
+			let message$1 = visitCount.value === 1 ? "Welcome to our guestbook! 👋" : `Welcome back! This is visit #${visitCount.value} 🎉`;
+			if (userEmail.value) message$1 = visitCount.value === 1 ? `Welcome ${userEmail.value}! 👋` : `Welcome back ${userEmail.value}! Visit #${visitCount.value} 🎉`;
 			return html`
         <div role="status" aria-live="polite" aria-label="Visit counter" style=${{
 				padding: "1rem",
@@ -109,11 +113,13 @@ var WelcomeBack = class extends HTMLElement {
 	}
 	async trackVisit(userId) {
 		try {
-			visitCount.value = (await (await fetch("/api/welcome-back/track", {
+			const data = await (await fetch("/api/welcome-back/track", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ userId })
-			})).json()).count;
+			})).json();
+			visitCount.value = data.count;
+			if (!userEmail.value && data.email) userEmail.value = data.email;
 		} catch (err) {
 			console.error("Failed to track visit:", err);
 		} finally {

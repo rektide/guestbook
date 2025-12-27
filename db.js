@@ -23,14 +23,21 @@ db.exec(`
     visit_count INTEGER NOT NULL DEFAULT 0
   )
 `);
+// Add email column to guestbook table if it doesn't exist
+try {
+    db.exec(`ALTER TABLE guestbook ADD COLUMN email TEXT`);
+}
+catch (e) {
+    // Column already exists, ignore error
+}
 // Initialize visitor count if not exists
 const countRow = db.prepare('SELECT count FROM visitors WHERE id = 1').get();
 if (!countRow) {
     db.prepare('INSERT INTO visitors (id, count) VALUES (1, 0)').run();
 }
-export function addEntry(name, message, color = '#4a90e2') {
-    const stmt = db.prepare('INSERT INTO guestbook (name, message, color, timestamp) VALUES (?, ?, ?, ?)');
-    stmt.run(name, message, color, Date.now());
+export function addEntry(name, message, color = '#4a90e2', email) {
+    const stmt = db.prepare('INSERT INTO guestbook (name, message, color, timestamp, email) VALUES (?, ?, ?, ?, ?)');
+    stmt.run(name, message, color, Date.now(), email || null);
 }
 export function getEntries() {
     const stmt = db.prepare('SELECT * FROM guestbook ORDER BY timestamp DESC');

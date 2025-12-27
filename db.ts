@@ -28,6 +28,13 @@ db.exec(`
   )
 `);
 
+// Add email column to guestbook table if it doesn't exist
+try {
+  db.exec(`ALTER TABLE guestbook ADD COLUMN email TEXT`);
+} catch (e) {
+  // Column already exists, ignore error
+}
+
 // Initialize visitor count if not exists
 const countRow = db.prepare('SELECT count FROM visitors WHERE id = 1').get();
 if (!countRow) {
@@ -40,11 +47,12 @@ export interface GuestbookEntry {
   message: string;
   color: string;
   timestamp: number;
+  email?: string;
 }
 
-export function addEntry(name: string, message: string, color: string = '#4a90e2'): void {
-  const stmt = db.prepare('INSERT INTO guestbook (name, message, color, timestamp) VALUES (?, ?, ?, ?)');
-  stmt.run(name, message, color, Date.now());
+export function addEntry(name: string, message: string, color: string = '#4a90e2', email?: string): void {
+  const stmt = db.prepare('INSERT INTO guestbook (name, message, color, timestamp, email) VALUES (?, ?, ?, ?, ?)');
+  stmt.run(name, message, color, Date.now(), email || null);
 }
 
 export function getEntries(): GuestbookEntry[] {

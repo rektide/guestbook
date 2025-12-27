@@ -101,7 +101,7 @@
         <visitor-counter></visitor-counter>
       </div>
       <div class="card">
-        <welcome-back></welcome-back>
+        <welcome-back<% if (it.email) { %> data-email="<%= it.email %>"<% } %>></welcome-back>
       </div>
     </div>
 

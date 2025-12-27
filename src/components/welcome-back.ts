@@ -3,11 +3,17 @@ import { render } from 'preact';
 import { html } from 'htm/preact';
 
 const visitCount = signal(0);
+const userEmail = signal<string | null>(null);
 const isLoading = signal(true);
 
 class WelcomeBack extends HTMLElement {
   connectedCallback() {
     const userId = this.getUserId();
+    // Get email from data attribute if present
+    const emailAttr = this.getAttribute('data-email');
+    if (emailAttr) {
+      userEmail.value = emailAttr;
+    }
     this.trackVisit(userId);
 
     const Component = () => {
@@ -15,9 +21,15 @@ class WelcomeBack extends HTMLElement {
         return html`<div>Loading...</div>`;
       }
 
-      const message = visitCount.value === 1
+      let message = visitCount.value === 1
         ? 'Welcome to our guestbook! 👋'
         : `Welcome back! This is visit #${visitCount.value} 🎉`;
+      
+      if (userEmail.value) {
+        message = visitCount.value === 1
+          ? `Welcome ${userEmail.value}! 👋`
+          : `Welcome back ${userEmail.value}! Visit #${visitCount.value} 🎉`;
+      }
 
       return html`
         <div role="status" aria-live="polite" aria-label="Visit counter" style=${{ 
@@ -65,6 +77,10 @@ class WelcomeBack extends HTMLElement {
       });
       const data = await response.json();
       visitCount.value = data.count;
+      // Only set email from API if not already set from attribute
+      if (!userEmail.value && data.email) {
+        userEmail.value = data.email;
+      }
     } catch (err) {
       console.error('Failed to track visit:', err);
     } finally {
